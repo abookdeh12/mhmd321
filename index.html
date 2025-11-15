@@ -1,0 +1,3784 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mohamad system</title>
+  <style>
+    :root{
+      --bg:#0f172a; /* slate-900 */
+      --panel:#111827; /* gray-900 */
+      --muted:#1f2937; /* gray-800 */
+      --soft:#374151; /* gray-700 */
+      --text:#e5e7eb; /* gray-200 */
+      --accent:#22c55e; /* green-500 */
+      --accent-2:#3b82f6; /* blue-500 */
+      --warn:#ef4444; /* red-500 */
+      --yellow:#f59e0b; /* amber-500 */
+      --shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(160deg,var(--bg),#0b1225);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial}
+    .layout{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+    aside{background:linear-gradient(180deg,var(--panel),#0b1225);border-inline-end:1px solid #182135;position:sticky;top:0;height:100vh}
+    .brand{display:flex;align-items:center;gap:.6rem;padding:18px 16px;border-bottom:1px solid #182135}
+    .brand .logo{width:38px;height:38px;border-radius:14px;background:conic-gradient(from 210deg,#3b82f6,#22c55e,#f59e0b,#3b82f6);box-shadow:inset 0 0 14px #0006}
+    .brand h1{font-size:1.05rem;margin:0;letter-spacing:.3px}
+    .nav{padding:10px}
+    .nav button{width:100%;text-align:left;display:flex;align-items:center;gap:.6rem;border:0;background:transparent;color:var(--text);padding:12px 14px;border-radius:12px;font-weight:600;cursor:pointer}
+    .nav button:hover{background:#172038}
+    .nav button.active{background:#12204b;outline:2px solid #1e3a8a}
+    main{padding:24px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+    .pill{background:#101b31;border:1px solid #1c2a4d;border-radius:999px;padding:8px 14px;display:inline-flex;gap:10px;align-items:center}
+    .grid{display:grid;gap:16px}
+    .grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .card{background:linear-gradient(180deg,#0c1530,#0a132a);border:1px solid #1c2a4d;border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+    .card h3{margin:0 0 8px;font-size:.95rem;color:#c7d2fe}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    input,select{background:#0b1430;border:1px solid #1c2a4d;border-radius:12px;padding:10px 12px;color:var(--text);outline:0}
+    input::placeholder{color:#94a3b8}
+    .btn{border:0;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer}
+    .btn.primary{background:linear-gradient(180deg,#2563eb,#1d4ed8);color:white}
+    .btn.success{background:linear-gradient(180deg,#16a34a,#15803d);color:white}
+    .btn.warn{background:linear-gradient(180deg,#ef4444,#b91c1c);color:white}
+    .btn.ghost{background:#0d1a34;border:1px solid #1c2a4d;color:#cbd5e1}
+    #view-social-media .card h3{color:#c7d2fe;margin-top:0}
+    #view-social-media textarea{background:#0b1430;border:1px solid #1c2a4d;border-radius:12px;color:var(--text);padding:12px;font-family:inherit;font-size:1rem;resize:vertical;min-height:160px}
+    #view-social-media select,#view-social-media input{background:#0b1430;border:1px solid #1c2a4d;border-radius:12px;color:var(--text);padding:10px 12px}
+    .audience-list{max-height:320px;overflow-y:auto;border:1px solid #1c2a4d;border-radius:12px;padding:10px;background:linear-gradient(180deg,#0c1530,#0a132a)}
+    .audience-item{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px dashed #1c2a4d}
+    .audience-item:last-child{border-bottom:none}
+    .audience-meta{display:flex;flex-direction:column;font-size:.85rem;color:#94a3b8}
+    .audience-name{font-weight:600;color:#e5e7eb}
+    .audience-phone{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;color:#93c5fd}
+    .audience-status{padding:2px 8px;border-radius:999px;font-size:.75rem;border:1px solid #1c2a4d;background:#101b31;color:#c7d2fe}
+    #campaignSendBtn{min-width:160px}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:10px;border-bottom:1px dashed #1e293b;text-align:left}
+    th{color:#93c5fd}
+    .tag{padding:4px 8px;border-radius:999px;border:1px solid #26427a;background:#0f1f41;color:#bfdbfe;font-size:.8rem}
+    .red{color:#fecaca}
+    .status-expired{background:#2a0a0a;border-color:#7f1d1d;color:#fecaca}
+    .status-no-plan{background:#4d1c1c;border-color:#7f1d1d;color:#ffdddd}
+    .status-inactive{background:linear-gradient(180deg,#7f1d1d,#641313);border-color:#ef4444;color:#ffe5e5;box-shadow:0 0 0 1px #ef4444 inset,0 0 8px rgba(239,68,68,.45)}
+    .status-ok{background:#0a2a19;border-color:#14532d;color:#bbf7d0}
+    .hidden{display:none!important}
+    .spacer{height:8px}
+    .mono{font-family: ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+    .small{font-size:.85rem;color:#cbd5e1}
+    .right{float:right}
+    .left{float:left}
+    .table-wrap{width:100%;overflow-x:auto}
+    .clip{max-width:360px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:bottom}
+    @media (min-width: 1400px){ .clip{max-width:520px} }
+    .nowrap{white-space:nowrap}
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;display:none}
+    .mobile-only{display:none}
+    @media (max-width: 1024px){
+      .layout{grid-template-columns:1fr}
+      aside{position:fixed;inset:0 auto 0 0;width:260px;transform:translateX(-100%);transition:transform .25s ease;z-index:50}
+      body.drawer-open aside{transform:translateX(0)}
+      body.drawer-open .overlay{display:block}
+      main{padding:16px}
+      .grid.cols-3,.grid.cols-2{grid-template-columns:1fr}
+      table{display:block;overflow-x:auto}
+      th,td{white-space:nowrap}
+      .mobile-only{display:inline-flex}
+    }
+    /* Login overlay */
+    .login-screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#0c1530,#0a132a);z-index:100}
+    .login-card{max-width:380px;width:92vw}
+    .login-card h3{margin-bottom:10px}
+    .login-card .row{margin-top:8px}
+  </style>
+</head>
+<body>
+  <!-- Multi-Tenant Login -->
+  <div id="mtLogin" class="login-screen">
+    <div class="login-card card">
+      <h3 style="text-align:center">🏋️ AB System - Account Login</h3>
+      <div id="mtLoginForm">
+        <div class="row"><input id="mtUser" placeholder="Username"></div>
+        <div class="row"><input id="mtPass" type="password" placeholder="Password"></div>
+        <div class="row"><button class="btn primary" id="mtLoginBtn" style="width:100%">Login</button></div>
+        <div class="small" style="text-align:center;margin-top:10px">
+          <a href="#" id="mtAdminLink" style="color:#60a5fa">Admin Access</a>
+        </div>
+      </div>
+      <div id="mtAdminForm" class="hidden">
+        <div class="row"><input id="mtMaster" type="password" placeholder="Master Password"></div>
+        <div class="row"><button class="btn warn" id="mtMasterBtn" style="width:100%">Admin Panel</button></div>
+        <div class="small" style="text-align:center;margin-top:10px">
+          <a href="#" id="mtBackLink" style="color:#60a5fa">← Back</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Admin Panel -->
+  <div id="adminPanel" class="login-screen hidden">
+    <div class="card" style="max-width:800px;width:92vw">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <h3>🔐 Admin - Manage Accounts</h3>
+        <button class="btn warn" id="exitAdmin">Exit</button>
+      </div>
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>Create Account</h3>
+          <input id="newUser" placeholder="Username">
+          <input id="newPass" type="password" placeholder="Password" style="margin-top:8px">
+          <input id="newBiz" placeholder="Business Name" style="margin-top:8px">
+          <button class="btn success" id="createBtn" style="margin-top:8px">Create</button>
+        </div>
+        <div class="card">
+          <h3>Accounts</h3>
+          <div id="accountsList"></div>
+        </div>
+      </div>
+      <div class="spacer"></div>
+      <div class="card">
+        <h3>Change Account Settings Password</h3>
+        <div class="row">
+          <select id="accountSelect" style="width:100%">
+            <option value="">Select Account</option>
+          </select>
+        </div>
+        <div class="row">
+          <input id="currentSettingsPass" type="text" placeholder="(Current password will appear here)" readonly>
+        </div>
+        <div class="row">
+          <input id="newSettingsPass" type="password" placeholder="New password (min 4 characters)">
+        </div>
+        <div class="row">
+          <button class="btn primary" id="changeSettingsPassBtn">Update Settings Password</button>
+        </div>
+        <div class="small">Admin can change the settings password for any account. This will be required to unlock settings.</div>
+      </div>
+    </div>
+  </div>
+  
+  <div id="loginScreen" class="login-screen hidden">
+    <div class="login-card card">
+      <h3 id="loginTitle">AB System Login</h3>
+      <div id="loginSetup" class="hidden">
+        <div class="small">Create an admin password (min 4 characters)</div>
+        <div class="row"><input id="newPass" type="password" placeholder="New password"></div>
+        <div class="row"><input id="confirmPass" type="password" placeholder="Confirm password"></div>
+        <div class="row"><button class="btn success" id="setPassBtn">Set Password</button></div>
+      </div>
+      <div id="loginForm">
+        <div class="row"><input id="loginPass" type="password" placeholder="Owner password"></div>
+        <div class="row">
+          <button class="btn primary" id="loginOwnerBtn">Login as Owner</button>
+          <button class="btn ghost" id="loginStaffBtn">Continue as Staff</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="layout">
+    <aside>
+      <div class="brand">
+        <h1> <span>&#127947;&#127997;</span>AB System</h1>
+      </div>
+      <div class="nav">
+        <button data-view="dashboard" class="active">📊 Dashboard</button>
+        <button data-view="clients">👥 Clients</button>
+        <button data-view="gym">🏋️ Gym</button>
+        <button data-view="pos">🧾 POS</button>
+        <button data-view="reports">📑 Reports</button>
+        <button data-view="social-media">📱 Social Media</button>
+        <button data-view="settings">⚙️ Settings</button>
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div class="pill" id="datePill">📅 <span id="todayLabel"></span></div>
+        <div class="row">
+          <button class="btn ghost mobile-only" id="navToggle">☰ Menu</button>
+          <button class="btn ghost" id="usdBtn">$ USD</button>
+          <button class="btn ghost" id="lbpBtn">LBP</button>
+          <input id="staffNameInput" placeholder="Staff" style="max-width:260px" />
+          <button class="btn ghost" id="unlockSettingsBtn" style="display:none">🔒 Unlock Settings</button>
+          <button class="btn warn" id="logoutBtn">Logout</button>
+        </div>
+      </div>
+
+      <!-- DASHBOARD -->
+      <section id="view-dashboard" class="grid cols-3">
+        <div class="card">
+          <h3>Package Sales (USD)</h3>
+          <div class="mono" id="dashPackageUSD" style="font-size:2rem">$0.00</div>
+          <div class="small">Today's new subscriptions</div>
+        </div>
+        <div class="card">
+          <h3>POS Sales (LBP)</h3>
+          <div class="mono" id="dashPosLBP" style="font-size:2rem">0 LBP</div>
+          <div class="small">Today's item sales</div>
+        </div>
+        <div class="card">
+          <h3>💸 Add Expense</h3>
+          <div class="row" style="gap:8px;margin-bottom:8px">
+            <input id="expenseAmount" type="number" placeholder="Amount" style="flex:1">
+            <select id="expenseCurrency" style="width:80px">
+              <option value="LBP">LBP</option>
+              <option value="USD">USD</option>
+            </select>
+          </div>
+          <div class="row" style="gap:8px;margin-bottom:8px">
+            <input id="expenseDescription" placeholder="Description (e.g., Bills, Rent)" style="flex:1">
+          </div>
+          <button class="btn warn" id="addExpenseBtn" style="width:100%">Add Expense</button>
+        </div>
+        <div class="card">
+          <h3>FX Rate</h3>
+          <div class="row">
+            <input id="fxInput" type="number" step="1" placeholder="LBP per 1 USD">
+            <button class="btn primary" id="saveFx">Save</button>
+          </div>
+          <div class="small">Current: <span id="fxNow">—</span></div>
+        </div>
+        <div class="card" style="grid-column:1/-1">
+          <div class="row" style="justify-content:space-between;align-items:center">
+            <h3 id="todaySalesTitle" style="margin:0">Latest Sales (Today)</h3>
+            <div style="display:flex;gap:8px">
+              <button class="btn primary" id="exportDashboardBtn">📤 Export to Excel</button>
+              <button class="btn ghost" id="resetLatest" style="display:none">Reset to Today</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Type</th><th>Item / Package</th><th style="text-align:right">Qty</th><th style="text-align:right">Amount</th><th>Time</th></tr></thead>
+              <tbody id="todaySalesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- CLIENTS -->
+      <section id="view-clients" class="hidden">
+        <div class="grid cols-3">
+          <div class="card">
+            <h3>Clients Total</h3>
+            <div class="mono" id="clientsTotal" style="font-size:2rem">0</div>
+            <div class="small">Current saved clients</div>
+          </div>
+          <div class="card">
+            <h3>Active Total</h3>
+            <div class="mono" id="activeTotal" style="font-size:2rem;color:#22c55e">0</div>
+            <div class="small">Clients with active subscriptions</div>
+          </div>
+          <div class="card">
+            <h3>Expired Total</h3>
+            <div class="mono" id="expiredTotal" style="font-size:2rem;color:#ef4444">0</div>
+            <div class="small">Clients with expired subscriptions</div>
+          </div>
+        </div>
+        <div class="spacer"></div>
+        <div class="card">
+          <h3>➕ Add New Client</h3>
+          <div class="row">
+            <input id="cFirst" placeholder="First Name">
+            <input id="cLast" placeholder="Family Name">
+            <input id="cPhone" placeholder="Phone">
+            <select id="cGender">
+              <option value="">Select Gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+            <button class="btn success" id="addClientBtn">Add</button>
+          </div>
+          <div class="row" style="margin-top: 8px;">
+            <label style="font-size: 0.9rem; color: var(--text); margin-right: 10px;">How did you get here?</label>
+            <label style="display: flex; align-items: center; gap: 5px; margin-right: 15px;">
+              <input type="checkbox" id="referralInstagram" value="Instagram">
+              <span>Instagram</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 5px; margin-right: 15px;">
+              <input type="checkbox" id="referralFacebook" value="Facebook">
+              <span>Facebook</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 5px; margin-right: 15px;">
+              <input type="checkbox" id="referralRof" value="Rof">
+              <span>Rof</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 5px; margin-right: 15px;">
+              <input type="checkbox" id="referralWoM" value="WoM">
+              <span>WoM</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 5px; margin-right: 15px;">
+              <input type="checkbox" id="referralBoard" value="Board">
+              <span>Board</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 5px;">
+              <input type="checkbox" id="referralOther" value="Other">
+              <span>Other</span>
+            </label>
+          </div>
+          <div class="row" id="otherReferralContainer" style="display: none; margin-top: 8px;">
+            <input id="otherReferralText" placeholder="Please specify referral details" style="width: 200px; max-width: 100%; padding: 10px; background: var(--panel); border: 1px solid #1c2a4d; border-radius: 8px; color: var(--text); transition: width 0.3s ease;">
+          </div>
+          <div class="row" style="margin-top: 8px;">
+            <textarea id="clientNote" placeholder="Additional notes about the client (optional)" style="width: 100%; min-height: 60px; padding: 10px; background: var(--panel); border: 1px solid #1c2a4d; border-radius: 8px; color: var(--text); resize: vertical;"></textarea>
+          </div>
+        </div>
+        <div class="spacer"></div>
+        <div class="card">
+          <div class="row" style="justify-content:space-between">
+            <h3>Clients</h3>
+            <input id="clientSearch" placeholder="Search by name or phone…">
+          </div>
+          <table>
+            <thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Gender</th><th>Referral</th><th>Note</th><th>Membership Ends</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="clientsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- GYM -->
+      <section id="view-gym" class="hidden">
+        <div class="grid cols-3">
+          <div class="card">
+            <h3>Assign Monthly Package</h3>
+            <div class="row">
+              <div style="position:relative; width:100%;">
+                <input id="gymClientSearch" placeholder="Search for client...">
+                <div id="gymClientSearchResults" style="position:absolute; top:100%; left:0; right:0; background:var(--panel); border:1px solid #1c2a4d; border-radius:12px; max-height:150px; overflow-y:auto; z-index:10;"></div>
+              </div>
+              <input type="hidden" id="selectedGymClientId">
+              <select id="gymPackage"></select>
+            </div>
+            <div class="row">
+              <button class="btn primary" id="assignPackBtn">Assign Package</button>
+            </div>
+           
+          </div>
+          <div class="card">
+            <h3>Attendance (Today)</h3>
+            <div class="row">
+              <div style="position:relative; width:100%;">
+                <input id="attendClientSearch" placeholder="Search for client...">
+                <div id="attendClientSearchResults" style="position:absolute; top:100%; left:0; right:0; background:var(--panel); border:1px solid #1c2a4d; border-radius:12px; max-height:150px; overflow-y:auto; z-index:10;"></div>
+              </div>
+              <input type="hidden" id="selectedAttendClientId">
+              <!-- Mark Enter removed -->
+            </div>
+            <div class="small">Daily log resets each day.</div>
+          </div>
+          <div class="card">
+            <h3>Today Page</h3>
+            <div class="row">
+              <input id="gymDateSearch" type="date" placeholder="Select date">
+              <button class="btn primary" id="loadGymDate">Load</button>
+            </div>
+            <div id="todayName" class="mono" style="margin-top:8px"></div>
+            <div class="small" id="gymDateStatus"></div>
+          </div>
+        </div>
+        <div class="spacer"></div>
+        <div class="card">
+          <h3>Subscriptions <span id="searchedClientName" style="font-weight:normal; color:#888"></span></h3>
+          <table>
+            <thead><tr><th>#</th><th>Time</th><th>Client</th><th>Package</th><th>Start</th><th>End</th><th>Status</th><th></th></tr></thead>
+            <tbody id="subsBody"></tbody>
+          </table>
+        </div>
+        <div class="spacer"></div>
+        <!-- Client Details removed -->
+      </section>
+
+      <!-- POS -->
+      <section id="view-pos" class="hidden">
+        <div class="grid cols-2">
+          <div class="card">
+            <h3>Items</h3>
+            <div id="posItemsGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); gap:10px; margin:10px 0;"></div>
+            <div class="row" style="margin-top:15px">
+              <div style="position:relative; width:100%;">
+                <input id="posClientSearch" placeholder="Attach client (optional)">
+                <div id="posClientSearchResults" style="position:absolute; top:100%; left:0; right:0; background:var(--panel); border:1px solid #1c2a4d; border-radius:12px; max-height:150px; overflow-y:auto; z-index:10;"></div>
+              </div>
+              <input type="hidden" id="selectedPosClientId">
+            </div>
+            <div class="row">
+              <button class="btn ghost" id="refundToggle">Refund: OFF</button>
+            </div>
+            <div class="small">Click items to add to cart. All prices in LBP.</div>
+          </div>
+          <div class="card">
+            <h3>Current Cart</h3>
+            <table>
+              <thead><tr><th>Item</th><th>Qty</th><th>Unit</th><th>Total</th><th></th></tr></thead>
+              <tbody id="cartBody"></tbody>
+            </table>
+            <div class="row" style="justify-content:space-between;margin-top:10px">
+              <div class="mono" id="cartTotal">$0.00</div>
+              <div style="display:flex;gap:8px">
+                <button class="btn success" id="checkoutBtn">Checkout</button>
+                <button class="btn" style="background:#f59e0b;color:white" id="debtBtn">Add to Debt</button>
+              </div>
+            </div>
+            <div class="small" style="margin-top:8px;color:#94a3b8">💡 Attach a client to track debt</div>
+          </div>
+        </div>
+        <div class="spacer"></div>
+        <div class="card">
+          <div class="row" style="justify-content:space-between;align-items:center">
+            <h3>💳 Client Debts</h3>
+            <div style="text-align:right">
+              <div class="small">Total Unpaid Debts</div>
+              <div class="mono" id="totalDebts" style="font-size:1.5rem;color:#ef4444">0 LBP</div>
+            </div>
+          </div>
+          <div class="row" style="margin-bottom:10px;gap:10px">
+            <input id="debtSearch" placeholder="Search by name or phone..." style="flex:1">
+            <button class="btn primary" id="exportDebtsBtn">📤 Export to Excel</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Client</th><th>Amount</th><th>Date</th><th>Items</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="debtsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- REPORTS -->
+      <section id="view-reports" class="hidden">
+        <div class="grid cols-3">
+          <!-- Client Export Reports -->
+          <div class="card">
+            <h3>📊 All Clients Export</h3>
+            <div class="row" style="justify-content: space-between; align-items: center; margin-bottom: 15px;">
+              <div>
+                <div class="small">Total Clients</div>
+                <div style="font-size: 1.5rem; font-weight: bold;" id="reportClientsTotal">0</div>
+              </div>
+              <button id="exportAllClientsBtn" class="btn primary">
+                📤 Export All Clients
+              </button>
+            </div>
+            <div class="row" style="margin-bottom: 10px; gap: 10px;">
+              <input id="allClientsSearchInput" placeholder="Search by name, phone, or referral" style="flex: 1;">
+              <input id="allClientsStartDate" type="date" placeholder="Start Date">
+              <input id="allClientsEndDate" type="date" placeholder="End Date">
+              <button class="btn ghost" id="clearAllClientsFilters">Clear</button>
+            </div>
+            <div class="table-wrap" style="max-height: 300px; overflow-y: auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Referral</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="allClientsTable"></tbody>
+              </table>
+            </div>
+          </div>
+          
+          <div class="card">
+            <h3>✅ Active Clients Export</h3>
+            <div class="row" style="justify-content: space-between; align-items: center; margin-bottom: 15px;">
+              <div>
+                <div class="small">Active Clients</div>
+                <div style="font-size: 1.5rem; font-weight: bold; color: #22c55e;" id="reportActiveTotal">0</div>
+              </div>
+              <button id="exportActiveClientsBtn" class="btn success">
+                📤 Export Active
+              </button>
+            </div>
+            <div class="row" style="margin-bottom: 10px; gap: 10px;">
+              <input id="activeSearchInput" placeholder="Search by name, phone, or referral" style="flex: 1;">
+              <input id="activeStartDate" type="date" placeholder="Start Date">
+              <input id="activeEndDate" type="date" placeholder="End Date">
+              <button class="btn ghost" id="clearActiveFilters">Clear</button>
+            </div>
+            <div class="table-wrap" style="max-height: 300px; overflow-y: auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Referral</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                  </tr>
+                </thead>
+                <tbody id="activeClientsTable"></tbody>
+              </table>
+            </div>
+          </div>
+          
+          <div class="card">
+            <h3>❌ Expired Clients Export</h3>
+            <div class="row" style="justify-content: space-between; align-items: center; margin-bottom: 15px;">
+              <div>
+                <div class="small">Expired Clients</div>
+                <div style="font-size: 1.5rem; font-weight: bold; color: #ef4444;" id="reportExpiredTotal">0</div>
+              </div>
+              <button id="exportExpiredClientsBtn" class="btn warn">
+                📤 Export Expired
+              </button>
+            </div>
+            <div class="row" style="margin-bottom: 10px; gap: 10px;">
+              <input id="expiredSearchInput" placeholder="Search by name, phone, or referral" style="flex: 1;">
+              <input id="expiredStartDate" type="date" placeholder="Start Date">
+              <input id="expiredEndDate" type="date" placeholder="End Date">
+              <button class="btn ghost" id="clearExpiredFilters">Clear</button>
+            </div>
+            <div class="table-wrap" style="max-height: 300px; overflow-y: auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Referral</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                  </tr>
+                </thead>
+                <tbody id="expiredClientsTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="spacer"></div>
+        <div class="grid cols-3">
+          <!-- New Members Report -->
+          <div class="card">
+            <div class="row" style="justify-content: space-between; align-items: center; margin-bottom: 15px;">
+              <h3>📊 New Members Report</h3>
+              <button id="exportNewMembersBtn" class="btn small" style="margin: 0;">
+                <span>📤 Export to Excel</span>
+              </button>
+            </div>
+            
+            <!-- Filters -->
+            <div class="row" style="margin-bottom: 15px; gap: 10px; flex-wrap: wrap;">
+              <div style="flex: 1; min-width: 150px;">
+                <input id="newMembersStartDate" type="date" placeholder="Start Date" style="width: 100%;">
+              </div>
+              <div style="flex: 1; min-width: 150px;">
+                <input id="newMembersEndDate" type="date" placeholder="End Date" style="width: 100%;">
+              </div>
+              <div style="flex: 1; min-width: 150px;">
+                <input id="newMembersSearchInput" placeholder="Search by name, phone, or referral" style="width: 100%;">
+              </div>
+              <button class="btn ghost" id="clearNewMembersFilters">Clear</button>
+            </div>
+            
+            <div class="row" style="justify-content: space-between; margin-bottom: 15px;">
+              <div>
+                <div class="small">Total New Members</div>
+                <div style="font-size: 1.5rem; font-weight: bold; color: #22c55e;" id="totalNewMembers">0</div>
+              </div>
+              <div style="text-align: right;">
+                <div class="small">This Month</div>
+                <div style="font-size: 1.2rem;" id="newMembersThisMonth">0</div>
+                <div class="small" style="color: #60a5fa;" id="monthlyChange">+0% from last month</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Referred By</th>
+                  </tr>
+                </thead>
+                <tbody id="newMembersList">
+                  <!-- Will be populated by JavaScript -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Daily Reports -->
+          <div class="card" style="grid-column:2/-1">
+            <h3>By Day</h3>
+            <div class="row" style="margin:8px 0">
+              <input id="repSearch" placeholder="Search day (YYYY-MM-DD / YYYY-MM / YYYY)">
+              <input id="repStart" type="date" placeholder="Start">
+              <input id="repEnd" type="date" placeholder="End">
+              <input id="repMonth" type="month" placeholder="Month">
+              <input id="repYear" type="number" placeholder="Year" min="1900" max="2100">
+              <button class="btn ghost" id="repClear">Clear</button>
+              <button class="btn primary" id="repExport">Export CSV</button>
+              <button class="btn success" id="repBackup">Backup Reports</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Date</th><th>Total USD</th><th>Total LBP</th></tr></thead>
+                <tbody id="repDaily"></tbody>
+                <tfoot><tr><td><strong>Total</strong></td><td id="repDailyTotalUSD">$0.00</td><td id="repDailyTotalLBP">0 LBP</td></tr></tfoot>
+              </table>
+            </div>
+            <div id="repDetails" style="margin-top:12px">
+              <!-- Filled dynamically: details for selected day (subscriptions vs POS) -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SOCIAL MEDIA -->
+      <section id="view-social-media" class="hidden">
+        <div class="grid cols-2">
+          <div class="card">
+            <h3>WhatsApp Campaign Builder</h3>
+            <div class="row">
+              <label style="font-weight:600;margin-bottom:6px;width:100%">Target audience</label>
+              <select id="campaignStatus" style="width:100%">
+                <option value="active">Active members</option>
+                <option value="expired" selected>Expired members</option>
+                <option value="all">All members</option>
+              </select>
+            </div>
+            <div class="row" style="margin-top:12px">
+              <label style="font-weight:600;margin-bottom:6px;width:100%">Message (WhatsApp) - English & Arabic</label>
+              <textarea id="campaignMessage" style="min-height:180px;width:100%" placeholder="Write your message in both English and Arabic...\nاكتب رسالتك بالإنجليزية والعربية..."></textarea>
+            </div>
+            <div class="row" style="margin-top:12px">
+              <label style="font-weight:600;margin-bottom:6px;width:100%">Country code</label>
+              <input id="campaignCountryCode" placeholder="Example: 961" style="width:100%" value="961">
+            </div>
+            <div class="row" style="margin-top:12px;align-items:center;justify-content:space-between">
+              <span class="small" id="campaignAudienceSummary">0 recipients</span>
+              <button class="btn primary" id="campaignSendBtn">Send Message</button>
+            </div>
+            <div class="row" id="campaignQueueControls" style="margin-top:12px;display:none;align-items:center;justify-content:space-between">
+              <span class="small" id="campaignQueueStatus">0 / 0 opened</span>
+              <div style="display:flex;gap:8px;align-items:center">
+                <button class="btn ghost" id="campaignCancelBtn">Cancel</button>
+                <button class="btn primary" id="campaignNextBtn">Next</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Filtered Audience</h3>
+            <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px">
+              <input id="campaignSearch" placeholder="Search by name or phone" style="flex:1">
+              <button class="btn ghost" id="campaignRefresh" style="margin-left:10px">🔄 Refresh</button>
+            </div>
+            <div class="row" style="margin-bottom:10px">
+              <select id="campaignReferral" style="width:100%">
+                <option value="">All referrals</option>
+                <option value="instagram">Instagram</option>
+                <option value="facebook">Facebook</option>
+                <option value="rof">Rof</option>
+                <option value="wom">WoM</option>
+                <option value="board">Board</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="audience-list" id="campaignAudience"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="view-settings" class="hidden">
+        <div class="grid cols-2">
+          <div class="card">
+            <h3>New Item</h3>
+            <div class="row">
+              <input id="itemName" placeholder="Item name (e.g., Water 0.5L)">
+              <input id="itemPriceLBP" type="number" step="1" placeholder="Price LBP">
+              <input id="itemStock" type="number" step="1" placeholder="Stock">
+              <button class="btn success" id="addItemBtn">Add Item</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>New Package</h3>
+            <div class="row">
+              <input id="packName" placeholder="Package name (e.g., Monthly Gym)">
+              <input id="packPrice" type="number" step="0.01" placeholder="Price">
+              <select id="packCurrency"><option value="USD">USD</option><option value="LBP">LBP</option></select>
+              <input id="packDuration" type="number" min="1" step="1" placeholder="Duration (days)">
+              <button class="btn success" id="addPackBtn">Add Package</button>
+            </div>
+            <div class="row">
+              <input id="packStart" type="date" placeholder="Start">
+              <input id="packEnd" type="date" placeholder="End">
+            </div>
+            <div class="small"></div>
+          </div>
+          <div class="card">
+            <h3>Refund Subscription</h3>
+            <div class="row">
+              <div style="position:relative; width:100%;">
+                <input id="refundClientSearch" placeholder="Search client by name or phone...">
+                <div id="refundClientSearchResults" style="position:absolute; top:100%; left:0; right:0; background:var(--panel); border:1px solid #1c2a4d; border-radius:12px; max-height:150px; overflow-y:auto; z-index:10;"></div>
+              </div>
+              <input type="hidden" id="selectedRefundClientId">
+              <button class="btn warn" id="refundDoBtn">Refund Active Package</button>
+            </div>
+            <div class="small" id="refundStatus"></div>
+          </div>
+          <div class="card">
+            <h3>Owner Password</h3>
+            <div class="row">
+              <input id="curOwnerPass" type="password" placeholder="Current password">
+              <input id="newOwnerPass" type="password" placeholder="New password (min 4)">
+              <input id="confirmOwnerPass" type="password" placeholder="Confirm new password">
+            </div>
+            <div class="row">
+              <button class="btn primary" id="changePassBtn">Update Password</button>
+            </div>
+            <div class="small">Only owner can change password from here. Admin can change it from Admin Access.</div>
+          </div>
+        </div>
+        <div class="spacer"></div>
+        <div class="card">
+          <h3>Items</h3>
+          <table>
+            <thead><tr><th>#</th><th>Name</th><th>Price LBP</th><th>Stock</th><th></th></tr></thead>
+            <tbody id="itemsBody"></tbody>
+          </table>
+        </div>
+        <div class="spacer"></div>
+        <div class="card">
+          <h3>Packages</h3>
+          <table>
+            <thead><tr><th>#</th><th>Name</th><th>Price</th><th>Currency</th><th>Start</th><th>End</th><th></th></tr></thead>
+            <tbody id="packsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+  <div id="overlay" class="overlay hidden"></div>
+
+  <script>
+    // ---------- Utilities & Storage ----------
+    const $ = (sel)=>document.querySelector(sel);
+    const $$ = (sel)=>Array.from(document.querySelectorAll(sel));
+    const fmtUSD = (n)=>`$${Number(n||0).toFixed(2)}`;
+    const fmtLBP = (n)=>`${Math.round(n||0).toLocaleString('en-US')} LBP`;
+    const todayKey = ()=> new Date().toISOString().slice(0,10); // YYYY-MM-DD
+    const monthKey = (d)=> d.slice(0,7); // YYYY-MM
+    const yearKey = (d)=> d.slice(0,4); // YYYY
+    const toUTCDate = (iso)=>{
+      const parts = (iso||'').split('-').map(n=>parseInt(n,10));
+      if(parts.length!==3 || parts.some(isNaN)) return null;
+      const [y,m,d] = parts; return new Date(Date.UTC(y, m-1, d));
+    };
+    const daysBetween = (startISO, endISO)=>{
+      const s = toUTCDate(startISO), e = toUTCDate(endISO);
+      if(!s || !e) return 0;
+      const diff = Math.round((e - s) / 86400000);
+      return Math.max(0, diff);
+    };
+    const addDaysISO = (startISO, daysToAdd)=>{
+      const d = toUTCDate(startISO);
+      if (!d) return '';
+      
+      // Convert days to number and handle edge cases
+      const days = Number(daysToAdd) || 0;
+      
+      // Create a new date to avoid modifying the original
+      const result = new Date(d);
+      
+      // Add the days (can be positive or negative)
+      result.setUTCDate(result.getUTCDate() + days);
+      
+      // Return in YYYY-MM-DD format
+      return result.toISOString().split('T')[0];
+    };
+    const simpleHash = (s)=>{ let h=5381; for(let i=0;i<s.length;i++){ h=((h<<5)+h)+s.charCodeAt(i); h|=0; } return (h>>>0).toString(16).padStart(8,'0'); };
+    
+    // Multi-Tenant System
+    const MASTER_PASS = 'mhmd321'; // CHANGE THIS!
+    let currentAccount = null;
+    
+    const mtDB = {
+      getAccounts() { return JSON.parse(localStorage.getItem('mt_accounts')||'[]'); },
+      saveAccounts(acc) { localStorage.setItem('mt_accounts', JSON.stringify(acc)); },
+      createAccount(user, pass, biz) {
+        const accounts = this.getAccounts();
+        if(accounts.find(a=>a.username===user)) return false;
+        const id = Date.now().toString(36);
+        accounts.push({id, username:user, password:simpleHash(pass), business:biz||user});
+        this.saveAccounts(accounts);
+        localStorage.setItem('mt_'+id+'_state', JSON.stringify({
+          currency:'USD', fx:90000, clients:[], items:[], packages:[{id:crypto.randomUUID(),name:'Monthly',price:10,currency:'USD',start:'',end:'',durationDays:30}],
+          sales:[], subs:[], attendance:{}, gymSheet:{}, auth:{passHash:'', passPlain:''}, debts:[], expenses:[]
+        }));
+        return true;
+      },
+      login(user, pass) {
+        const acc = this.getAccounts().find(a=>a.username===user && a.password===simpleHash(pass));
+        if(acc) { currentAccount = acc; return true; }
+        return false;
+      },
+      deleteAccount(id) {
+        this.saveAccounts(this.getAccounts().filter(a=>a.id!==id));
+        localStorage.removeItem('mt_'+id+'_state');
+      }
+    };
+
+    const db = {
+      read(k,def){ 
+        if(!currentAccount) return def;
+        const key = 'mt_'+currentAccount.id+'_state';
+        const state = JSON.parse(localStorage.getItem(key)||'{}');
+        return state[k] ?? def;
+      },
+      write(k,v){ 
+        if(!currentAccount) return;
+        const key = 'mt_'+currentAccount.id+'_state';
+        const state = JSON.parse(localStorage.getItem(key)||'{}');
+        state[k] = v;
+        localStorage.setItem(key, JSON.stringify(state));
+      }
+    }
+
+    let state = {
+      currency: 'USD',
+      fx: 90000,
+      clients: [],
+      items: [],
+      packages: [],
+      sales: [],
+      subs: [],
+      attendance: {},
+      gymSheet: {},
+      auth: {passHash:''},
+      selectedDay: null,
+      debts: [], // {id, clientId, clientName, amount, currency, date, items: [{name, qty, price}], paid: false}
+      expenses: [] // {id, amount, description, date, time}
+    }
+    
+    function loadAccountState() {
+      if(!currentAccount) return;
+      const key = 'mt_'+currentAccount.id+'_state';
+      const saved = JSON.parse(localStorage.getItem(key)||'{}');
+      state = {...state, ...saved};
+      // Ensure debts array exists
+      if(!state.debts) state.debts = [];
+      // Ensure expenses array exists
+      if(!state.expenses) state.expenses = [];
+      $('#businessTitle').textContent = currentAccount.business || 'AB System';
+      $('#currentAccountName').textContent = currentAccount.username;
+    }
+
+    function persistAll(){
+      if(!currentAccount) return;
+      const key = 'mt_'+currentAccount.id+'_state';
+      localStorage.setItem(key, JSON.stringify(state));
+    }
+
+    // ---------- Auth ----------
+    function showLogin(){ const ls=$('#loginScreen'); const lay=$('.layout'); if(ls&&lay){ lay.classList.add('hidden'); ls.classList.remove('hidden'); } document.body.classList.remove('drawer-open'); const ov=$('#overlay'); if(ov) ov.classList.add('hidden'); }
+    function hideLogin(){ const ls=$('#loginScreen'); const lay=$('.layout'); if(ls&&lay){ ls.classList.add('hidden'); lay.classList.remove('hidden'); } }
+    function initAuthUI(){
+      const hasPass = !!(state.auth && state.auth.passHash);
+      const setup=$('#loginSetup'), form=$('#loginForm'), ttl=$('#loginTitle');
+      if(!setup||!form||!ttl) return;
+      if(hasPass){
+        ttl.textContent='AB System Login'; setup.classList.add('hidden'); form.classList.remove('hidden');
+        const ownerBtn=$('#loginOwnerBtn'); if(ownerBtn){ ownerBtn.onclick=()=>{ const p=($('#loginPass').value||''); if(simpleHash(p)===state.auth.passHash){ localStorage.setItem('sessionActive','1'); localStorage.setItem('sessionRole','owner'); localStorage.removeItem('settingsUnlocked'); hideLogin(); applyRoleUI(); renderAll(); } else alert('Wrong password'); } }
+        const staffBtn=$('#loginStaffBtn'); if(staffBtn){ staffBtn.onclick=()=>{ localStorage.setItem('sessionActive','1'); localStorage.setItem('sessionRole','staff'); localStorage.removeItem('settingsUnlocked'); hideLogin(); applyRoleUI(); renderAll(); } }
+        const input=$('#loginPass'); if(input){ input.onkeydown=(e)=>{ if(e.key==='Enter'){ const b=$('#loginOwnerBtn'); if(b) b.click(); } } }
+      } else {
+        ttl.textContent='Set Admin Password'; form.classList.add('hidden'); setup.classList.remove('hidden');
+        const setBtn=$('#setPassBtn'); if(setBtn){ setBtn.onclick=()=>{ const p1=($('#newPass').value||''); const p2=($('#confirmPass').value||''); if(p1.length<4) return alert('Minimum 4 characters'); if(p1!==p2) return alert('Passwords do not match'); state.auth={passHash:simpleHash(p1), passPlain:p1}; persistAll(); localStorage.setItem('sessionActive','1'); localStorage.setItem('sessionRole','owner'); localStorage.removeItem('settingsUnlocked'); hideLogin(); applyRoleUI(); renderAll(); } }
+        ['newPass','confirmPass'].forEach(id=>{ const el=$('#'+id); if(el){ el.onkeydown=(e)=>{ if(e.key==='Enter'){ const b=$('#setPassBtn'); if(b) b.click(); } } } });
+      }
+      const logout=$('#logoutBtn'); if(logout){ logout.onclick=()=>{ localStorage.removeItem('sessionActive'); localStorage.removeItem('sessionRole'); localStorage.removeItem('settingsUnlocked'); showLogin(); applyRoleUI(); initAuthUI(); } }
+    }
+
+    // ---------- Role-based UI ----------
+    function allowedSettings(){
+      const role = localStorage.getItem('sessionRole') || 'owner';
+      return role==='owner' || localStorage.getItem('settingsUnlocked')==='1';
+    }
+    function applyRoleUI(){
+      const role = localStorage.getItem('sessionRole') || 'owner';
+      const settingsBtn = document.querySelector('.nav button[data-view="settings"]');
+      const socialBtn = document.querySelector('.nav button[data-view="social-media"]');
+      const reportsBtn = document.querySelector('.nav button[data-view="reports"]');
+      const unlockBtn = $('#unlockSettingsBtn');
+      
+      const isOwner = role === 'owner';
+      const unlocked = localStorage.getItem('settingsUnlocked') === '1';
+      
+      // Handle settings button
+      if(settingsBtn) {
+        settingsBtn.style.display = (isOwner || unlocked) ? '' : 'none';
+      }
+      if(socialBtn) {
+        socialBtn.style.display = (isOwner || unlocked) ? '' : 'none';
+      }
+      
+      // Handle reports button (for owner or when settings are unlocked)
+      if(reportsBtn) {
+        reportsBtn.style.display = (isOwner || unlocked) ? '' : 'none';
+      }
+      
+      // Handle unlock button
+      if(unlockBtn) {
+        unlockBtn.style.display = (isOwner || unlocked) ? 'none' : 'inline-block';
+      }
+      
+      // If not authorized and on a restricted page, redirect to dashboard
+      if(!isOwner && !unlocked) {
+        const currentView = window.location.hash.replace('#', '');
+        if(currentView === 'settings' || currentView === 'reports' || currentView === 'social-media') {
+          const dashBtn = document.querySelector('.nav button[data-view="dashboard"]');
+          if(dashBtn) dashBtn.click(); 
+          else { 
+            $$('main > section').forEach(s=>s.classList.add('hidden')); 
+            $('#view-dashboard').classList.remove('hidden'); 
+          }
+        }
+      }
+    }
+
+    // Unlock Settings with owner password for staff
+    const unlockBtnTop = $('#unlockSettingsBtn');
+    if(unlockBtnTop){ unlockBtnTop.onclick = ()=>{ const p = prompt('Enter owner password'); if(simpleHash(p)===state.auth.passHash){ localStorage.setItem('settingsUnlocked','1'); applyRoleUI(); } else alert('Wrong password'); } }
+
+    // ---------- Navigation ----------
+    $$('.nav button').forEach(btn=>btn.addEventListener('click',()=>{
+      $$('.nav button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const view = btn.dataset.view;
+      if((view==='settings' || view==='social-media') && !allowedSettings()){
+        alert('Owner password required to access this section');
+        applyRoleUI();
+        return;
+      }
+      $$('main > section').forEach(s=>s.classList.add('hidden'));
+      $('#view-'+view).classList.remove('hidden');
+      // Close mobile drawer upon navigation
+      document.body.classList.remove('drawer-open');
+      const ov=$('#overlay'); if(ov) ov.classList.add('hidden');
+      renderAll();
+      if(view==='social-media'){
+        initCampaignUI();
+      }
+    }))
+    
+    // Double-click Settings to lock and switch to staff
+    const settingsNavBtn = document.querySelector('.nav button[data-view="settings"]');
+    if(settingsNavBtn){
+      settingsNavBtn.addEventListener('dblclick', (e)=>{
+        e.preventDefault();
+        e.stopPropagation();
+        // Lock settings and switch role to staff
+        localStorage.removeItem('settingsUnlocked');
+        localStorage.setItem('sessionRole','staff');
+        applyRoleUI();
+        // Navigate to dashboard and update nav state
+        $$('.nav button').forEach(b=>b.classList.remove('active'));
+        const dashBtn = document.querySelector('.nav button[data-view="dashboard"]');
+        if(dashBtn) dashBtn.classList.add('active');
+        $$('main > section').forEach(s=>s.classList.add('hidden'));
+        $('#view-dashboard').classList.remove('hidden');
+        // Close mobile drawer
+        document.body.classList.remove('drawer-open');
+        const ov=$('#overlay'); if(ov) ov.classList.add('hidden');
+      });
+    }
+
+    // ---------- Topbar ----------
+    function refreshDate(){
+      const d = new Date();
+      $('#todayLabel').textContent = d.toLocaleDateString('en-US',{weekday:'long', year:'numeric', month:'long', day:'numeric'});
+      $('#todayName').textContent = `Today's Page: ${todayKey()}`;
+    }
+
+    function setCurrency(cur){ state.currency=cur; localStorage.setItem('currency',cur); renderAll(); }
+    $('#usdBtn').onclick=()=>setCurrency('USD');
+    $('#lbpBtn').onclick=()=>setCurrency('LBP');
+
+    $('#fxInput').value = state.fx;
+    $('#fxNow').textContent = state.fx.toLocaleString('en-US');
+    $('#saveFx').onclick=()=>{ const v = Number($('#fxInput').value)||state.fx; state.fx=v; localStorage.setItem('fx',String(v)); renderDashboard(); renderReports(); }
+    // Mobile nav toggle
+    const navBtn = $('#navToggle'); const overlay = $('#overlay');
+    if(navBtn){ navBtn.onclick=()=>{ document.body.classList.toggle('drawer-open'); if(overlay){ overlay.classList.toggle('hidden', !document.body.classList.contains('drawer-open')); } } }
+    if(overlay){ overlay.onclick=()=>{ document.body.classList.remove('drawer-open'); overlay.classList.add('hidden'); } }
+    // Reset Latest Sales to Today
+    const resetBtnInit = $('#resetLatest'); if(resetBtnInit){ resetBtnInit.onclick = ()=>{ state.selectedDay=null; renderDashboard(); renderReports(); }; }
+    
+    // Export Dashboard to Excel
+    const exportDashboardBtn = $('#exportDashboardBtn');
+    if(exportDashboardBtn){
+      exportDashboardBtn.onclick = ()=>{
+        const dateKey = state.selectedDay || todayKey();
+        const dayName = new Date(dateKey + 'T00:00:00').toLocaleDateString('en-US',{weekday:'long'});
+        const sales = state.sales.filter(s=>s.date===dateKey);
+        
+        if(!sales || sales.length === 0){
+          alert('No sales data to export for this date');
+          return;
+        }
+        
+        // Calculate totals (separate currencies)
+        let packageUSD = 0;      // packages only (before expenses)
+        let posLBP = 0;          // POS items only (before expenses), in LBP
+        let usdExpenses = 0;     // expense-usd (negative)
+        let lbpExpenses = 0;     // expense-lbp (negative), in LBP
+        
+        sales.forEach(s=>{
+          const usd = Number(s.amountUSD||0);
+          const fx = Number(s.fx || state.fx || 0);
+          if(s.type === 'package'){
+            packageUSD += usd;
+          } else if(s.type === 'expense-usd'){
+            usdExpenses += usd; // already negative
+          } else if(s.type === 'item'){
+            posLBP += usd * fx;
+          } else if(s.type === 'expense-lbp'){
+            lbpExpenses += usd * fx; // negative
+          }
+        });
+        const totalUSD = packageUSD + usdExpenses; // after expenses
+        const totalLBP = posLBP + lbpExpenses;     // after expenses
+        
+        // Create CSV content
+        let csvContent = `Sales Report - ${dateKey} (${dayName})\n\n`;
+        csvContent += 'Summary\n';
+        csvContent += 'Category,Amount\n';
+        // Totals before expenses
+        csvContent += `"Total Before (USD)","$${packageUSD.toFixed(2)}"\n`;
+        csvContent += `"Total Before (LBP)","${Math.round(posLBP).toLocaleString('en-US')} LBP"\n`;
+        // Expenses only (as negative values)
+        csvContent += `"Expenses (USD)","$${usdExpenses.toFixed(2)}"\n`;
+        csvContent += `"Expenses (LBP)","${Math.round(lbpExpenses).toLocaleString('en-US')} LBP"\n`;
+        // Totals after expenses (kept for completeness)
+        csvContent += `"Total USD (After Expenses)","$${totalUSD.toFixed(2)}"\n`;
+        csvContent += `"Total LBP (After Expenses)","${Math.round(totalLBP).toLocaleString('en-US')} LBP"\n`;
+        csvContent += `"FX Rate","${state.fx.toLocaleString('en-US')} LBP"\n\n`;
+        
+        csvContent += 'Detailed Sales\n';
+        csvContent += 'Time,Type,Item/Package,Client,Qty,Amount USD,Amount LBP,Staff\n';
+        
+        sales.forEach(s=>{
+          const usd = Number(s.amountUSD||0);
+          const fx = Number(s.fx || state.fx || 0);
+          const lbp = usd * fx;
+          const type = s.type === 'package' ? 'Package' : (s.type==='item' ? 'Item' : s.type);
+          const client = s.clientName || '';
+          const staff = s.staff || '';
+          const amountUSDCol = (s.type==='package' || s.type==='expense-usd') ? `$${usd.toFixed(2)}` : '';
+          const amountLBPCol = (s.type==='item' || s.type==='expense-lbp') ? `${Math.round(lbp).toLocaleString('en-US')} LBP` : '';
+          
+          csvContent += `"${s.time}","${type}","${s.name}","${client}",${s.qty||1},"${amountUSDCol}","${amountLBPCol}","${staff}"\n`;
+        });
+        
+        // Create download link
+        const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        const fileName = `dashboard_sales_${dateKey}.csv`;
+        
+        link.setAttribute('href', url);
+        link.setAttribute('download', fileName);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        alert('Dashboard exported successfully!');
+      };
+    }
+    
+    // Add Expense functionality
+    const addExpenseBtn = $('#addExpenseBtn');
+    if(addExpenseBtn){
+      addExpenseBtn.onclick = ()=>{
+        const amountInput = $('#expenseAmount');
+        const descInput = $('#expenseDescription');
+        const currencySelect = $('#expenseCurrency');
+        
+        const amount = Number(amountInput.value);
+        const description = (descInput.value || '').trim();
+        const currency = currencySelect ? currencySelect.value : 'LBP';
+        
+        if(!amount || amount <= 0){
+          alert('Please enter a valid amount');
+          return;
+        }
+        
+        if(!description){
+          alert('Please enter a description');
+          return;
+        }
+        
+        // Calculate USD amount based on currency
+        let amountUSD;
+        let displayAmount;
+        if(currency === 'USD'){
+          amountUSD = amount;
+          displayAmount = `$${amount.toFixed(2)}`;
+        } else {
+          amountUSD = amount / state.fx;
+          displayAmount = `${Math.round(amount).toLocaleString('en-US')} LBP`;
+        }
+        
+        // Create expense record
+        const expense = {
+          id: crypto.randomUUID(),
+          amount: amount,
+          currency: currency,
+          description: description,
+          date: todayKey(),
+          time: new Date().toLocaleTimeString()
+        };
+        
+        state.expenses.push(expense);
+        
+        // Add as negative sale to reduce totals
+        // Store currency info to know which total to reduce
+        state.sales.push({
+          date: todayKey(),
+          time: expense.time,
+          type: currency === 'USD' ? 'expense-usd' : 'expense-lbp',
+          name: `Expense: ${description}`,
+          qty: 1,
+          amountUSD: -amountUSD,
+          staff: localStorage.getItem('staffName') || '',
+          clientId: '',
+          clientName: ''
+        });
+        
+        // Clear inputs
+        amountInput.value = '';
+        descInput.value = '';
+        
+        persistAll();
+        renderDashboard();
+        renderReports();
+        
+        alert(`Expense added: ${description} - ${displayAmount}`);
+      };
+    }
+    // Persist staff name input
+    const staffInput = $('#staffNameInput');
+    if(staffInput){
+      staffInput.value = localStorage.getItem('staffName') || '';
+      staffInput.addEventListener('input', ()=>{
+        localStorage.setItem('staffName', (staffInput.value||'').trim());
+      })
+    }
+
+    // ---------- Clients ----------
+    function addClient(first,last,phone,gender,referrals,note){
+      const id = crypto.randomUUID();
+      const joined = todayKey(); // Add current date as join date
+      state.clients.push({id,first,last,phone,gender,referrals,note,joined});
+      persistAll(); 
+      renderClients(); 
+      renderReports(); // Update reports to show new member
+      syncClientSelectors();
+    }
+
+    $('#addClientBtn').onclick=()=>{
+      const f=$('#cFirst').value.trim(), l=$('#cLast').value.trim(), p=$('#cPhone').value.trim();
+      const g=$('#cGender').value;
+      if(!f || !l || !p || !g) return alert('Please fill all fields');
+      
+      // Get selected referrals
+      const referrals = [];
+      if($('#referralInstagram').checked) referrals.push('Instagram');
+      if($('#referralFacebook').checked) referrals.push('Facebook');
+      if($('#referralRof').checked) referrals.push('Rof');
+      if($('#referralWoM').checked) referrals.push('WoM');
+      if($('#referralBoard').checked) referrals.push('Board');
+      if($('#referralOther').checked) {
+        const otherText = $('#otherReferralText').value.trim();
+        if(otherText) {
+          referrals.push('Other: ' + otherText);
+        } else {
+          referrals.push('Other');
+        }
+      }
+      
+      const note = $('#clientNote').value.trim();
+      
+      if(editingClientId) {
+        // Update existing client
+        const client = state.clients.find(c => c.id === editingClientId);
+        if(client) {
+          client.first = f;
+          client.last = l;
+          client.phone = p;
+          client.gender = g;
+          client.referrals = referrals;
+          client.note = note;
+          editingClientId = null;
+          $('#addClientBtn').textContent = 'Add';
+          $('#addClientBtn').classList.remove('primary');
+          $('#addClientBtn').classList.add('success');
+          persistAll();
+          renderClients();
+          renderReports(); // Update any reports that might reference clients
+        }
+      } else {
+        // Add new client
+        addClient(f, l, p, g, referrals, note);
+      }
+      
+      $('#cFirst').value=$('#cLast').value=$('#cPhone').value=$('#cGender').value=$('#otherReferralText').value=$('#clientNote').value='';
+      $('#referralInstagram').checked=$('#referralFacebook').checked=$('#referralRof').checked=$('#referralWoM').checked=$('#referralBoard').checked=$('#referralOther').checked=false;
+      $('#otherReferralContainer').style.display='none';
+      $('#addClientBtn').textContent = 'Add';
+      $('#addClientBtn').classList.remove('primary');
+      $('#addClientBtn').classList.add('success');
+    }
+
+    // Show/hide other referral text box
+    $('#referralOther').addEventListener('change', function(){
+      const container = $('#otherReferralContainer');
+      const input = $('#otherReferralText');
+      if (this.checked) {
+        container.style.display = 'block';
+        setTimeout(() => { input.style.width = '100%'; }, 10); // Smooth expansion
+      } else {
+        input.style.width = '200px';
+        setTimeout(() => { container.style.display = 'none'; }, 300); // Delay to allow transition
+      }
+    });
+
+    // Also expand on focus for better UX
+    $('#otherReferralText').addEventListener('focus', function(){
+      this.style.width = '100%';
+    });
+
+    $('#otherReferralText').addEventListener('blur', function(){
+      if (!$('#referralOther').checked) {
+        this.style.width = '200px';
+      }
+    });
+
+    // Export all clients to Excel
+    function exportAllClientsToExcel() {
+      // Create CSV content
+      let csvContent = 'First Name,Last Name,Phone,Gender,Referral,Note,Membership End,Status\n';
+      
+      // Add client data to CSV
+      state.clients.forEach(client => {
+        const sub = state.subs
+          .filter(s => s.clientId === client.id)
+          .sort((a, b) => new Date(b.end) - new Date(a.end))[0];
+          
+        const endDate = sub ? sub.end : 'N/A';
+        const status = sub ? (sub.end < todayKey() ? 'Expired' : 'Active') : 'Expired';
+        
+        csvContent += `"${client.first}","${client.last}","${client.phone || ''}","${client.gender || ''}","${client.referrals ? client.referrals.join('; ') : ''}","${client.note || ''}","${endDate}","${status}"\n`;
+      });
+      
+      // Create download link
+      const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const fileName = `all_clients_${new Date().toISOString().split('T')[0]}.csv`;
+      
+      link.setAttribute('href', url);
+      link.setAttribute('download', fileName);
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Export active clients to Excel
+    function exportActiveClientsToExcel() {
+      // Create CSV content
+      let csvContent = 'First Name,Last Name,Phone,Gender,Referral,Note,Membership End,Status\n';
+      
+      // Filter and add only active clients
+      state.clients.forEach(client => {
+        const sub = state.subs
+          .filter(s => s.clientId === client.id)
+          .sort((a, b) => new Date(b.end) - new Date(a.end))[0];
+          
+        if (sub && sub.end >= todayKey()) {
+          const endDate = sub.end;
+          const status = 'Active';
+          
+          csvContent += `"${client.first}","${client.last}","${client.phone || ''}","${client.gender || ''}","${client.referrals ? client.referrals.join('; ') : ''}","${client.note || ''}","${endDate}","${status}"\n`;
+        }
+      });
+      
+      // Create download link
+      const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const fileName = `active_clients_${new Date().toISOString().split('T')[0]}.csv`;
+      
+      link.setAttribute('href', url);
+      link.setAttribute('download', fileName);
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Export expired clients to Excel
+    function exportExpiredClientsToExcel() {
+      // Create CSV content
+      let csvContent = 'First Name,Last Name,Phone,Gender,Referral,Note,Membership End,Status\n';
+      
+      // Filter and add only expired clients (including inactive)
+      state.clients.forEach(client => {
+        const sub = state.subs
+          .filter(s => s.clientId === client.id)
+          .sort((a, b) => new Date(b.end) - new Date(a.end))[0];
+          
+        // Include clients with expired subscriptions or no subscriptions
+        if (!sub || sub.end < todayKey()) {
+          const endDate = sub ? sub.end : 'N/A';
+          const status = 'Expired';
+          
+          csvContent += `"${client.first}","${client.last}","${client.phone || ''}","${client.gender || ''}","${client.referrals ? client.referrals.join('; ') : ''}","${client.note || ''}","${endDate}","${status}"\n`;
+        }
+      });
+      
+      // Create download link
+      const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const fileName = `expired_clients_${new Date().toISOString().split('T')[0]}.csv`;
+      
+      link.setAttribute('href', url);
+      link.setAttribute('download', fileName);
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+
+    $('#clientSearch').addEventListener('input', renderClients);
+
+    let editingClientId = null; // Track if we're editing a client
+
+    function renderClients(){
+      $('#clientsTotal').textContent = state.clients.length;
+      // Hide Active and Expired totals cards
+      const activeCard = document.getElementById('activeTotal')?.closest('.card');
+      if(activeCard) activeCard.style.display = 'none';
+      const expiredCard = document.getElementById('expiredTotal')?.closest('.card');
+      if(expiredCard) expiredCard.style.display = 'none';
+      const q = $('#clientSearch').value.trim().toLowerCase();
+      const tbody = $('#clientsBody'); tbody.innerHTML='';
+      const subsMap = new Map(state.subs.map(s=>[s.clientId,s]));
+      
+      
+      // Filter clients based on search query only (show all clients)
+      const filteredClients = state.clients
+        .filter(c=>{
+          // Apply search filter if query exists
+          if(!q) return true;
+          // Check name, phone, and referrals
+          const nameMatch = `${c.first} ${c.last}`.toLowerCase().includes(q);
+          const phoneMatch = (c.phone||'').includes(q);
+          let referralMatch = false;
+          if(c.referrals){
+            referralMatch = c.referrals.some(r => r.toLowerCase().includes(q));
+            // Special case for "other" to match referrals starting with "Other"
+            if(q === 'other' && c.referrals.some(r => r.toLowerCase().startsWith('other'))){
+              referralMatch = true;
+            }
+          }
+          return nameMatch || phoneMatch || referralMatch;
+        });
+        
+      filteredClients.forEach((c,i)=>{
+        const tr=document.createElement('tr');
+        const sub=subsMap.get(c.id);
+        const end=sub? sub.end : null;
+        const expired = end && (end < todayKey());
+        tr.innerHTML = `<td>${i+1}</td>
+          <td>${c.first} ${c.last}</td>
+          <td class="mono">${c.phone||''}</td>
+          <td>${c.gender||''}</td>
+          <td>${c.referrals ? c.referrals.map(r => {
+            const lowerR = r.toLowerCase();
+            if (lowerR.includes('other') && !lowerR.includes('facebook') && !lowerR.includes('instagram') && !lowerR.includes('rof') && !lowerR.includes('wom') && !lowerR.includes('board')) {
+              return 'Other';
+            }
+            return r;
+          }).join(', ') : ''}</td>
+          <td class="clip">${c.note||''}</td>
+          <td>${end? end: '—'}</td>
+          <td><span class="tag ${end? (expired?'status-expired':'status-ok') : 'status-expired'}">${end? (expired?'Expired':'Active') : 'Expired'}</span></td>
+          <td>
+            <button class="btn ghost" onclick="editClient('${c.id}')" style="margin-right: 5px;">✏️ Edit</button>
+            <button class="btn warn" onclick="deleteClient('${c.id}')">🗑️ Delete</button>
+          </td>`;
+        tbody.appendChild(tr);
+      })
+    }
+
+    function editClient(clientId) {
+      const client = state.clients.find(c => c.id === clientId);
+      if (!client) return;
+
+      // Populate form with client data
+      $('#cFirst').value = client.first;
+      $('#cLast').value = client.last;
+      $('#cPhone').value = client.phone;
+      $('#cGender').value = client.gender;
+      $('#clientNote').value = client.note || '';
+
+      // Set referrals
+      $('#referralInstagram').checked = client.referrals && client.referrals.includes('Instagram');
+      $('#referralFacebook').checked = client.referrals && client.referrals.includes('Facebook');
+      $('#referralRof').checked = client.referrals && client.referrals.includes('Rof');
+      $('#referralWoM').checked = client.referrals && client.referrals.includes('WoM');
+      $('#referralBoard').checked = client.referrals && client.referrals.includes('Board');
+      const otherReferral = client.referrals && client.referrals.find(r => {
+        const lowerR = r.toLowerCase();
+        return lowerR.startsWith('other') || lowerR === 'other';
+      });
+      $('#referralOther').checked = !!otherReferral;
+      $('#otherReferralText').value = otherReferral && /^other:\s*/i.test(otherReferral) ? otherReferral.replace(/^other:\s*/i, '') : '';
+      $('#otherReferralContainer').style.display = $('#referralOther').checked ? 'block' : 'none';
+
+      // Set editing mode
+      editingClientId = clientId;
+      $('#addClientBtn').textContent = 'Update Client';
+      $('#addClientBtn').classList.remove('success');
+      $('#addClientBtn').classList.add('primary');
+    }
+
+    function deleteClient(clientId) {
+      if (!confirm('Are you sure you want to delete this client?')) return;
+
+      // Remove client
+      state.clients = state.clients.filter(c => c.id !== clientId);
+
+      // Remove associated subscriptions
+      state.subs = state.subs.filter(s => s.clientId !== clientId);
+
+      // Remove from gym sheet
+      Object.keys(state.gymSheet).forEach(key => {
+        state.gymSheet[key] = state.gymSheet[key].filter(id => id !== clientId);
+      });
+
+      persistAll();
+      renderClients();
+      renderGym();
+      renderReports();
+      renderDashboard();
+    }
+
+    // ---------- Gym ----------
+    // Persisted daily selection list for the Subscriptions table
+    function addToGymSheet(clientId){
+      const key = currentGymDate;
+      if(!state.gymSheet[key]) state.gymSheet[key] = [];
+      if(!state.gymSheet[key].includes(clientId)){
+        state.gymSheet[key].push(clientId);
+        persistAll();
+      }
+    }
+    function removeFromGymSheet(clientId){
+      const key = currentGymDate;
+      if(!state.gymSheet[key]) return;
+      state.gymSheet[key] = state.gymSheet[key].filter(id=>id!==clientId);
+      persistAll();
+    }
+    // Function to append a client's subscription(s) to the table (do not clear prior rows)
+    function selectClientSubscription(clientId) {
+        const tbody = $('#subsBody');
+        // Remove placeholder row if present
+        const ph = tbody.querySelector('tr[data-placeholder="1"]');
+        if (ph) ph.remove();
+        
+        // Update the header with client name (last selected)
+        const client = state.clients.find(c => c.id === clientId);
+        if (client) {
+            $('#searchedClientName').textContent = `- ${client.first} ${client.last}`;
+        } else {
+            $('#searchedClientName').textContent = '';
+        }
+        
+        // Find all subscriptions for this client
+        const clientSubs = state.subs.filter(sub => sub.clientId === clientId);
+        
+        // Helper: compute next sequence number based on current table length
+        const nextIndex = () => (tbody.querySelectorAll('tr').length + 1);
+        const nowTime = () => new Date().toLocaleTimeString();
+        
+        // Function to add days to a client's package
+        function addDaysToClient(clientId, daysToAdd) {
+          // Find the client's active subscription
+          const activeSub = state.subs
+            .filter(s => s.clientId === clientId)
+            .sort((a, b) => new Date(b.end) - new Date(a.end))[0];
+            
+          if (activeSub) {
+            // Extend the end date
+            const newEndDate = addDaysISO(activeSub.end, daysToAdd);
+            activeSub.end = newEndDate;
+            
+            // Update the UI
+            renderGym();
+            persistAll();
+            
+            // Show success message
+            const client = state.clients.find(c => c.id === clientId);
+            if (client) {
+              alert(`✅ Successfully added ${daysToAdd} days to ${client.first}'s package.\nNew end date: ${newEndDate}`);
+            }
+          } else {
+            alert('No active subscription found for this client.');
+          }
+        }
+        
+        if (clientSubs.length === 0) {
+            // Append an Expired row once per client (inactive clients treated as expired)
+            const existing = tbody.querySelector(`tr[data-subkey="no-sub-${clientId}"]`);
+            if (!existing) {
+              const tr = document.createElement('tr');
+              tr.setAttribute('data-subkey', `no-sub-${clientId}`);
+              const isOwner = localStorage.getItem('sessionRole') === 'owner' || localStorage.getItem('settingsUnlocked') === '1';
+              const nameCell = isOwner 
+                ? `<td>
+                    <span class="clickable-name" data-client-id="${clientId}" style="cursor: pointer; color: #3b82f6; text-decoration: underline;">${client.first} ${client.last}</span>
+                  </td>`
+                : `<td>${client.first} ${client.last}</td>`;
+              
+              // Get the last subscription for this client to show dates
+              const lastSub = state.subs
+                .filter(s => s.clientId === clientId)
+                .sort((a, b) => new Date(b.end) - new Date(a.end))[0];
+              
+              const packageName = lastSub ? (state.packages.find(p => p.id === lastSub.packageId)?.name || 'Unknown Package') : '—';
+              const startDate = lastSub ? lastSub.start : '—';
+              const endDate = lastSub ? lastSub.end : '—';
+              
+              // Check if client has unpaid debts
+              const hasDebt = state.debts && state.debts.some(d=>d.clientId===clientId && !d.paid);
+              
+              tr.innerHTML = `
+              <td>${nextIndex()}</td>
+              <td class="mono">${nowTime()}</td>
+              ${nameCell}
+              <td>${packageName}</td>
+              <td>${startDate}</td>
+              <td>${endDate}</td>
+              <td>
+                <div style="display: flex; align-items: center; gap: 5px;">
+                  <span class="tag status-inactive">In Active</span>
+                  <button class="btn" style="padding: 2px 6px; background: #25D366; color: white;" 
+                          onclick="openClientWhatsApp('${clientId}')" 
+                          title="Send WhatsApp Message">
+                    💬
+                  </button>
+                  ${hasDebt ? `<button class="btn" style="padding: 2px 6px; background: #f59e0b; color: white;" 
+                          onclick="showClientDebt('${clientId}')" 
+                          title="View Client Debt">
+                    🐒
+                  </button>` : ''}
+                </div>
+              </td>
+              <td><button class="btn warn" data-remove="no-sub-${clientId}">✖</button></td>
+            `;
+              tbody.appendChild(tr);
+              // wire remove action
+              const btn = tr.querySelector('button[data-remove]');
+              if (btn) {
+                btn.onclick = () => {
+                  removeFromGymSheet(clientId);
+                  tr.remove();
+                  renumberSubsRows();
+                }
+              }
+              
+              // Wire up click handler for client name if owner
+              const nameSpan = tr.querySelector('.clickable-name');
+              if (nameSpan) {
+                nameSpan.onclick = (e) => {
+                  e.stopPropagation();
+                  const days = prompt(`Enter number of days to add to ${client.first}'s package:`);
+                  if (days && !isNaN(days) && parseInt(days) > 0) {
+                    addDaysToClient(clientId, parseInt(days));
+                  }
+                };
+              }
+            }
+            return;
+        }
+        
+        // Append each subscription if not already listed
+        clientSubs.forEach((sub) => {
+            const cInfo = state.clients.find(c => c.id === sub.clientId) || { first: 'Unknown', last: '' };
+            const pkg = state.packages.find(p => p.id === sub.packageId) || { name: 'Unknown Package' };
+            const expired = (sub.end < todayKey());
+            const subKey = `${sub.clientId}-${sub.packageId}-${sub.start}-${sub.end}`;
+            
+            // Add payment status to subscription data if not exists
+            if (sub.paid === undefined) {
+                sub.paid = false; // Default to unpaid if not set
+            }
+            const isOwner = localStorage.getItem('sessionRole') === 'owner' || localStorage.getItem('settingsUnlocked') === '1';
+            const nameCell = isOwner 
+              ? `<td>
+                  <div style="display: flex; align-items: center;">
+                    <span class="clickable-name" data-client-id="${sub.clientId}" style="cursor: pointer; color: #3b82f6; text-decoration: underline;">${cInfo.first} ${cInfo.last}</span>
+                  </div>
+                 </td>`
+              : `<td>${cInfo.first} ${cInfo.last}</td>`;
+            if (tbody.querySelector(`tr[data-subkey="${subKey}"]`)) return; // avoid duplicates
+            const tr = document.createElement('tr');
+            tr.setAttribute('data-subkey', subKey);
+            tr.innerHTML = `
+              <td>${nextIndex()}</td>
+              <td class="mono">${nowTime()}</td>
+              <td>
+                <div style="display: flex; align-items: center; gap: 5px;">
+                  <span class="client-link" data-client="${sub.clientId}" style="cursor:pointer;color:#60a5fa;text-decoration:underline">${cInfo.first} ${cInfo.last}</span>
+                </div>
+              </td>
+              <td>${pkg.name}</td>
+              <td class="sub-start" data-client="${sub.clientId}">${sub.start}</td>
+              <td class="sub-end" data-client="${sub.clientId}">${sub.end}</td>
+              <td>
+                <div style="display: flex; align-items: center; gap: 5px;">
+                  <span class="tag ${expired ? 'status-expired' : 'status-ok'}">${expired ? 'Expired' : 'Active'}</span>
+                  <button class="btn" style="padding: 2px 6px; background: #25D366; color: white;" 
+                          onclick="openClientWhatsApp('${sub.clientId}')" 
+                          title="Send WhatsApp Message">
+                    💬
+                  </button>
+                  ${(() => {
+                    const hasDebt = state.debts && state.debts.some(d=>d.clientId===sub.clientId && !d.paid);
+                    return hasDebt ? `<button class="btn" style="padding: 2px 6px; background: #f59e0b; color: white;" 
+                          onclick="showClientDebt('${sub.clientId}')" 
+                          title="View Client Debt">
+                    🍩
+                  </button>` : '';
+                  })()}
+                </div>
+              </td>
+              <td>
+                <button class="btn icon" title="Edit subscription" onclick="editSubscriptionDates('${sub.clientId}')" style="margin-right: 5px;">✏️</button>
+                <button class="btn warn" data-remove="${subKey}" data-client="${sub.clientId}">✖</button>
+              </td>`;
+            tbody.appendChild(tr);
+            // wire remove action
+            const btn = tr.querySelector('button[data-remove]');
+            if (btn) {
+              btn.onclick = () => {
+                const cid = btn.getAttribute('data-client') || sub.clientId;
+                removeFromGymSheet(cid);
+                tr.remove();
+                renumberSubsRows();
+              }
+            }
+            // wire client name click to show 'add days' prompt when in owner mode
+            const link = tr.querySelector('.client-link');
+            if(link){ 
+              const isOwner = localStorage.getItem('sessionRole') === 'owner' || localStorage.getItem('settingsUnlocked') === '1';
+              if(isOwner){
+                link.onclick = (e) => {
+                  e.stopPropagation();
+                  const days = prompt(`Enter number of days to add to ${cInfo.first}'s package:`);
+                  if (days && !isNaN(days) && parseInt(days) > 0) {
+                    // Find the client's active subscription
+                    const activeSub = state.subs
+                      .filter(s => s.clientId === sub.clientId)
+                      .sort((a, b) => new Date(b.end) - new Date(a.end))[0];
+                      
+                    if (activeSub) {
+                      // Extend the end date
+                      const newEndDate = addDaysISO(activeSub.end, parseInt(days));
+                      activeSub.end = newEndDate;
+                      
+                      // Update the UI
+                      renderGym();
+                      persistAll();
+                      
+                      // Show success message
+                      alert(`✅ Successfully added ${days} days to ${cInfo.first}'s package.\nNew end date: ${newEndDate}`);
+                    } else {
+                      alert('No active subscription found for this client.');
+                    }
+                  }
+                };
+                link.title = 'Click to add days to package';
+              } else {
+                link.style.cursor = 'default';
+                link.style.textDecoration = 'none';
+                link.style.color = 'inherit';
+                link.title = 'Only owner can edit';
+              }
+            }
+        });
+    }
+
+    // Open WhatsApp for a specific client
+    function openClientWhatsApp(clientId) {
+      const client = state.clients.find(c => c.id === clientId);
+      if (!client) return alert('❌ Client not found');
+      
+      // Get client's phone number
+      let phone = (client.phone || '').replace(/[^0-9+]/g, '');
+      
+      if (!phone) {
+        // If no phone number, ask for it
+        const newPhone = prompt(`No phone number found for ${client.first} ${client.last}. Please enter their WhatsApp number (include country code):`);
+        if (!newPhone) return; // User cancelled
+        
+        // Clean and validate the phone number
+        phone = newPhone.replace(/[^0-9+]/g, '');
+        if (!phone) return alert('❌ Invalid phone number');
+        
+        // Update client's phone number
+        client.phone = phone;
+        persistAll();
+      }
+      
+      // Format phone number for WhatsApp (remove any + or 00 at the beginning if present)
+      let formattedPhone = phone.replace(/^\+/, '').replace(/^00/, '');
+      
+      // Get client's subscription status and package details
+      const sub = state.subs
+        .filter(s => s.clientId === clientId)
+        .sort((a, b) => new Date(b.end) - new Date(a.end))[0];
+      
+      // Get package details if subscription exists
+      const pack = sub ? state.packages.find(p => p.id === sub.packageId) : null;
+      
+      // Create message in both Arabic and English
+      let message = `مرحباً ${client.first}،\nHello ${client.first},\n\n`;
+      
+      if (sub) {
+        const endDate = new Date(sub.end);
+        const today = new Date();
+        const timeDiff = endDate - today;
+        const daysRemaining = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
+        const formattedDate = endDate.toLocaleDateString('en-GB');
+        
+        // Add package and price information if available
+        if (pack) {
+          message += `الباقة: ${pack.name}\nPackage: ${pack.name}\n`;
+          message += `السعر: ${pack.price} ${pack.currency}\nPrice: ${pack.price} ${pack.currency}\n`;
+        }
+        
+        // Add subscription status
+        if (daysRemaining > 0) {
+          message += `\nينتهي اشتراكك في النادي بعد ${daysRemaining} يوم.\nYour gym membership expires in ${daysRemaining} day(s).\n`;
+          message += `تاريخ الانتهاء: ${formattedDate}\nExpiry date: ${formattedDate}\n\n`;
+          message += `نشكرك على ثقتك بنا.\nThank you for your trust.`;
+        } else if (daysRemaining === 0) {
+          message += `\nينتهي اشتراكك اليوم.\nYour membership expires today.\n\n`;
+          message += `نرجو تجديد الاشتراك للاستمرار بالاستفادة من خدمات النادي.\nPlease renew your subscription to continue enjoying our gym services.`;
+        } else {
+          message += `\nانتهى اشتراكك منذ ${Math.abs(daysRemaining)} يوم.\nYour membership expired ${Math.abs(daysRemaining)} day(s) ago.\n\n`;
+          message += `نرجو تجديد الاشتراك للعودة إلى النادي.\nPlease renew your subscription to return to the gym.`;
+        }
+      } else {
+        message += `نأمل أن تكون بخير. نود إبلاغكم بأن اشتراككم في النادي منتهٍ.\nWe hope you are well. We would like to inform you that your gym membership has expired.\n`;
+        message += `نرجو منكم تجديد الاشتراك للاستمرار بالاستفادة من خدماتنا.\nPlease renew your subscription to continue benefiting from our services.`;
+      }
+      
+      // Encode message for URL
+      const encodedMessage = encodeURIComponent(message);
+      
+      // Create WhatsApp URL with pre-filled message
+      const whatsappUrl = `https://wa.me/${formattedPhone}?text=${encodedMessage}`;
+      
+      // Open WhatsApp in a new tab
+      window.open(whatsappUrl, '_blank');
+    }
+    
+    // Edit subscription dates (Owner only)
+    function editSubscriptionDates(clientId) {
+      // Check if user is owner
+      const isOwner = localStorage.getItem('sessionRole') === 'owner' || localStorage.getItem('settingsUnlocked') === '1';    if (!isOwner) {
+        return alert('❌ Only the owner can edit subscription dates');
+      }
+      
+      const sub = state.subs.find(s => s.clientId === clientId);
+      if (!sub) return alert('❌ No subscription found');
+      
+      const client = state.clients.find(c => c.id === clientId);
+      const pack = state.packages.find(p => p.id === sub.packageId);
+      
+      // Format dates for display (YYYY-MM-DD)
+      const formatDateForDisplay = (dateStr) => {
+        const d = new Date(dateStr);
+        return d.toISOString().split('T')[0];
+      };
+      
+      // Parse date input (accepts YYYY-MM-DD or DD/MM/YYYY)
+      const parseDateInput = (dateStr) => {
+        // Check if date is in DD/MM/YYYY format
+        if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(dateStr)) {
+          const [day, month, year] = dateStr.split('/').map(Number);
+          return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        }
+        // Assume YYYY-MM-DD format
+        return dateStr;
+      };
+      
+      // Calculate current duration
+      const currentDays = daysBetween(sub.start, sub.end) + 1;
+      
+      // Ask user what they want to do
+      const action = prompt(
+        `Edit Subscription for: ${client.first} ${client.last}\n` +
+        `Current: ${formatDateForDisplay(sub.start)} to ${formatDateForDisplay(sub.end)} (${currentDays} days)\n\n` +
+        'Choose an option (1-3):\n' +
+        '1. Change start date\n' +
+        '2. Add/remove days to/from end date\n' +
+        '3. Set new end date',
+        '1'
+      );
+      
+      if (action === null) return; // User cancelled
+      
+      let newStart = sub.start;
+      let newEnd = sub.end;
+      
+      switch (action) {
+        case '1': { // Change start date
+          const newDate = prompt(
+            `Enter new start date (YYYY-MM-DD or DD/MM/YYYY):\nCurrent: ${formatDateForDisplay(sub.start)}`,
+            formatDateForDisplay(sub.start)
+          );
+          if (!newDate) return;
+          
+          const parsedDate = parseDateInput(newDate);
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(parsedDate)) {
+            return alert('❌ Invalid date format. Please use YYYY-MM-DD or DD/MM/YYYY');
+          }
+          
+          newStart = parsedDate;
+          // Keep same duration, adjust end date
+          newEnd = addDaysISO(newStart, currentDays - 1);
+          break;
+        }
+          
+        case '2': { // Add/remove days
+          const daysToAdd = prompt(
+            `Current end date: ${formatDateForDisplay(sub.end)}\n` +
+            `Enter number of days to add (use negative to remove days):`,
+            '0'
+          );
+          if (daysToAdd === null) return;
+          
+          const days = parseInt(daysToAdd) || 0;
+          newEnd = addDaysISO(sub.end, days);
+          break;
+        }
+          
+        case '3': { // Set new end date
+          const newDate = prompt(
+            `Enter new end date (YYYY-MM-DD or DD/MM/YYYY):\nCurrent: ${formatDateForDisplay(sub.end)}`,
+            formatDateForDisplay(sub.end)
+          );
+          if (!newDate) return;
+          
+          const parsedDate = parseDateInput(newDate);
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(parsedDate)) {
+            return alert('❌ Invalid date format. Please use YYYY-MM-DD or DD/MM/YYYY');
+          }
+          
+          newEnd = parsedDate;
+          break;
+        }
+          
+        default:
+          return alert('❌ Invalid option selected');
+      }
+      
+      // Validate dates
+      const startDate = new Date(newStart);
+      const endDate = new Date(newEnd);
+      
+      if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+        return alert('❌ Error: Invalid date format. Please use YYYY-MM-DD or DD/MM/YYYY');
+      }
+      
+      if (startDate > endDate) {
+        return alert('❌ Error: Start date cannot be after end date');
+      }
+      
+      const updatedDays = daysBetween(newStart, newEnd) + 1;
+      
+      // Format dates for display
+      const formatDisplayDate = (dateStr) => {
+        const d = new Date(dateStr);
+        return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+      };
+      
+      // Confirm changes
+      const confirmMsg = 
+        `Update subscription for ${client.first} ${client.last}?\n\n` +
+        `Old: ${formatDisplayDate(sub.start)} to ${formatDisplayDate(sub.end)} (${currentDays} days)\n` +
+        `New: ${formatDisplayDate(newStart)} to ${formatDisplayDate(newEnd)} (${updatedDays} days)\n\n` +
+        `Days ${updatedDays >= currentDays ? 'added' : 'removed'}: ${Math.abs(updatedDays - currentDays)}`;
+      
+      if (!confirm(confirmMsg)) return;
+      
+      try {
+        // Update subscription
+        sub.start = newStart;
+        sub.end = newEnd;
+        
+        // Force update the state
+        const subIndex = state.subs.findIndex(s => s.clientId === clientId);
+        if (subIndex !== -1) {
+          state.subs[subIndex] = {...sub};
+        }
+        
+        persistAll();
+        renderGym();
+        
+        // Re-select the client to update the UI
+        selectClientSubscription(clientId);
+        
+        alert(`✅ Subscription updated successfully!\n${formatDisplayDate(newStart)} to ${formatDisplayDate(newEnd)} (${updatedDays} days)`);
+      } catch (error) {
+        console.error('Error updating subscription:', error);
+        alert('❌ Error updating subscription. Please check the console for details.');
+      }
+    }
+    
+    // Renumber the subscriptions table rows after add/remove
+    function renumberSubsRows(){
+      const tbody = $('#subsBody');
+      const rows = Array.from(tbody.querySelectorAll('tr'));
+      if(rows.length === 0){
+        const tr = document.createElement('tr');
+        tr.setAttribute('data-placeholder','1');
+        tr.innerHTML = `<td>1</td><td class="mono">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td><span class="tag status-expired">—</span></td><td></td>`;
+        tbody.appendChild(tr);
+        return;
+      }
+      rows.forEach((tr, idx) => {
+        const firstCell = tr.querySelector('td');
+        if (firstCell) firstCell.textContent = String(idx + 1);
+      });
+    }
+
+    // Helper to fill quick package selector
+    function syncQuickPackageSelector(){
+      const el = $('#quickPackageSelect'); if(!el) return;
+      el.innerHTML = `<option value="">Select package</option>`+
+        state.packages.map(p=>`<option value="${p.id}">${p.name} (${p.price} ${p.currency})</option>`).join('');
+    }
+
+    // Show selected client details in the box below Gym (removed)
+    function showClientDetails(clientId){
+      // Client Details UI removed
+      return;
+    }
+
+    // Assign package using duration (relative to assignment date)
+    function assignQuickPackage(clientId){
+      const sel = $('#quickPackageSelect'); if(!sel) return; const packageId = sel.value; if(!packageId) return alert('Select package');
+      const pack = state.packages.find(p=>p.id===packageId); if(!pack) return alert('Package not found');
+      let dur = Number(pack.durationDays||0);
+      if(!dur && pack.start && pack.end){ dur = Math.max(1, daysBetween(pack.start, pack.end) + 1); }
+      if(!dur) return alert('Please set Start/End for this package in Settings to define duration');
+      const start = todayKey();
+      const end = addDaysISO(start, dur - 1);
+      const idx = state.subs.findIndex(s=>s.clientId===clientId); if(idx>=0) state.subs.splice(idx,1);
+      state.subs.push({clientId, packageId, start, end});
+      const amountUSD = pack.currency==='USD'? Number(pack.price) : Number(pack.price)/state.fx;
+      const staff = ($('#staffNameInput')?.value || localStorage.getItem('staffName') || '').trim();
+      const client = state.clients.find(c=>c.id===clientId);
+      state.sales.push({date:todayKey(), time:new Date().toLocaleTimeString(), type:'package', name:pack.name, qty:1, amountUSD, staff, clientId: clientId, clientName: client? `${client.first} ${client.last}` : ''});
+      persistAll(); renderClients(); renderReports(); renderDashboard();
+      showClientDetails(clientId); // refresh
+    }
+
+    // Refund helper used by Gym details
+    function refundClientSubscription(clientId){
+      const subIdx = state.subs.findIndex(s=>s.clientId===clientId);
+      if(subIdx<0) return alert('No subscription to refund');
+      const sub = state.subs[subIdx];
+      const pack = state.packages.find(p=>p.id===sub.packageId) || null;
+      const client = state.clients.find(c=>c.id===clientId) || {first:'',last:''};
+      const name = pack? pack.name : 'Package Refund';
+      let amountUSD = 0;
+      if(pack){ amountUSD = pack.currency==='USD' ? Number(pack.price||0) : Number(pack.price||0)/state.fx; }
+      else { const v = prompt('Enter refund amount in USD','0'); amountUSD = Number(v||0); }
+      if(!confirm(`Refund ${name} for ${client.first} ${client.last}?`)) return;
+      state.subs.splice(subIdx,1);
+      const staff = ($('#staffNameInput')?.value || localStorage.getItem('staffName') || '').trim();
+      state.sales.push({date:todayKey(), time:new Date().toLocaleTimeString(), type:'package', name, qty:-1, amountUSD: -Math.abs(Number(amountUSD||0)), staff, clientId: clientId, clientName: `${client.first} ${client.last}`});
+      persistAll();
+      renderClients(); renderGym(); renderDashboard(); renderReports();
+      showClientDetails(clientId);
+      alert('Refund completed');
+    }
+
+    // Handle attendance search input
+    $('#attendClientSearch').addEventListener('input', (e) => {
+        const query = e.target.value.trim().toLowerCase();
+        const resultsContainer = $('#attendClientSearchResults');
+        resultsContainer.innerHTML = '';
+        
+        if (!query) {
+            $('#selectedAttendClientId').value = '';
+            // Do not reset the subscriptions list when clearing the search
+            resultsContainer.innerHTML = '';
+            return;
+        }
+
+        const filteredClients = state.clients.filter(c => 
+            (`${c.first} ${c.last}`.toLowerCase().includes(query) || (c.phone || '').includes(query))
+        );
+
+        filteredClients.slice(0, 5).forEach(client => {
+            const div = document.createElement('div');
+            div.style.padding = '8px';
+            div.style.cursor = 'pointer';
+            div.textContent = `${client.first} ${client.last} (${client.phone || 'No phone'})`;
+            div.onmouseover = () => div.style.background = '#172038';
+            div.onmouseout = () => div.style.background = 'transparent';
+            div.onclick = () => {
+                $('#selectedAttendClientId').value = client.id;
+                $('#attendClientSearch').value = `${client.first} ${client.last}`;
+                resultsContainer.innerHTML = '';
+                addToGymSheet(client.id);
+                selectClientSubscription(client.id);
+                showClientDetails(client.id);
+            };
+            resultsContainer.appendChild(div);
+        });
+    });
+
+    $('#gymClientSearch').addEventListener('input', (e) => {
+        const query = e.target.value.trim().toLowerCase();
+        const resultsContainer = $('#gymClientSearchResults');
+        resultsContainer.innerHTML = '';
+        if (!query) return;
+
+        const filteredClients = state.clients.filter(c => 
+            (`${c.first} ${c.last}`.toLowerCase().includes(query) || (c.phone || '').includes(query))
+        );
+
+        filteredClients.slice(0, 5).forEach(client => {
+            const div = document.createElement('div');
+            div.style.padding = '8px';
+            div.style.cursor = 'pointer';
+            div.textContent = `${client.first} ${client.last}`;
+            div.onmouseover = () => div.style.background = '#172038';
+            div.onmouseout = () => div.style.background = 'transparent';
+            div.onclick = () => {
+                $('#selectedGymClientId').value = client.id;
+                $('#gymClientSearch').value = `${client.first} ${client.last}`;
+                resultsContainer.innerHTML = '';
+                addToGymSheet(client.id);
+                selectClientSubscription(client.id);
+                showClientDetails(client.id);
+            };
+            resultsContainer.appendChild(div);
+        });
+    });
+    function syncPackageSelector(){
+      $('#gymPackage').innerHTML = `<option value="">Select package</option>`+
+        state.packages.map(p=>`<option value="${p.id}">${p.name} (${p.price} ${p.currency})</option>`).join('');
+    }
+
+    $('#assignPackBtn').onclick = ()=>{
+      const cid = $('#selectedGymClientId').value, pid = $('#gymPackage').value;
+      if(!cid||!pid) return alert('Choose client and package');
+      const pack = state.packages.find(p=>p.id===pid); if(!pack) return alert('Package not found');
+      let dur = Number(pack.durationDays||0);
+      if(!dur && pack.start && pack.end){ dur = Math.max(1, daysBetween(pack.start, pack.end) + 1); }
+      if(!dur) return alert('Please set Start/End for this package in Settings to define duration');
+      const start = todayKey();
+      const end = addDaysISO(start, dur - 1);
+      // save subscription (one per client, replace if exists)
+      const existingIdx = state.subs.findIndex(s=>s.clientId===cid);
+      if(existingIdx>=0) state.subs.splice(existingIdx,1);
+      state.subs.push({clientId:cid, packageId:pid, start, end});
+
+      // add sale for package (convert to USD amount)
+      const amountUSD = pack.currency==='USD' ? Number(pack.price) : Number(pack.price)/state.fx;
+      const staff = ($('#staffNameInput')?.value || localStorage.getItem('staffName') || '').trim();
+      const client = state.clients.find(c=>c.id===cid);
+      state.sales.push({date:todayKey(), time:new Date().toLocaleTimeString(), type:'package', name:pack.name, qty:1, amountUSD, staff, clientId: cid, clientName: client? `${client.first} ${client.last}` : ''});
+
+      persistAll(); renderGym(); renderDashboard(); renderReports(); renderClients();
+    }
+
+    // Mark Enter button removed entirely
+
+    // Current gym date being viewed (defaults to today)
+    let currentGymDate = todayKey();
+    
+    function renderGym(){
+      syncPackageSelector();
+      const tbody = $('#subsBody');
+      if (tbody) tbody.innerHTML = '';
+      $('#searchedClientName').textContent = '';
+      const key = currentGymDate;
+      const ids = state.gymSheet[key] || [];
+      
+      // Update date display
+      const dateStatus = $('#gymDateStatus');
+      if(dateStatus){
+        if(key === todayKey()){
+          dateStatus.textContent = 'Viewing: Today';
+          dateStatus.style.color = '#16a34a';
+        } else {
+          dateStatus.textContent = `Viewing: ${key}`;
+          dateStatus.style.color = '#60a5fa';
+        }
+      }
+      
+      if(!ids.length){
+        if(tbody){
+          const tr = document.createElement('tr');
+          tr.setAttribute('data-placeholder','1');
+          tr.innerHTML = `<td>1</td><td class="mono">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td><span class="tag status-expired">—</span></td><td></td>`;
+          tbody.appendChild(tr);
+        }
+        return;
+      }
+      ids.forEach(cid => selectClientSubscription(cid));
+    }
+    
+    // Load gym date button
+    $('#loadGymDate').onclick = ()=>{
+      const dateInput = $('#gymDateSearch');
+      if(!dateInput || !dateInput.value) return alert('Please select a date');
+      currentGymDate = dateInput.value;
+      renderGym();
+    };
+    
+    // Reset to today button (optional)
+    $('#gymDateSearch').addEventListener('change', (e)=>{
+      if(!e.target.value){
+        currentGymDate = todayKey();
+        renderGym();
+      }
+    });
+
+    // ---------- POS ----------
+    function syncPosItems(){
+      const grid = $('#posItemsGrid');
+      if(!grid) return;
+      grid.innerHTML = '';
+      state.items.forEach(item => {
+        const box = document.createElement('div');
+        box.style.cssText = 'padding:12px; background:#0f1f41; border:1px solid #1c2a4d; border-radius:8px; cursor:pointer; text-align:center; transition:all 0.2s;';
+        box.innerHTML = `
+          <div style="font-weight:600; margin-bottom:4px">${item.name}</div>
+          <div class="mono" style="color:#60a5fa; font-size:0.9rem">${fmtLBP(item.priceUSD * state.fx)}</div>
+          <div class="small" style="color:#9aa6bd; margin-top:4px">Stock: ${item.stock}</div>
+        `;
+        box.onmouseover = () => { box.style.background = '#172038'; box.style.borderColor = '#60a5fa'; };
+        box.onmouseout = () => { box.style.background = '#0f1f41'; box.style.borderColor = '#1c2a4d'; };
+        box.onclick = () => addItemToCart(item);
+        grid.appendChild(box);
+      });
+    }
+    
+    function addItemToCart(item){
+      if(!refundMode && item.stock < 1) return alert('Not enough stock');
+      // Check if item already in cart
+      const existing = cart.find(c => c.id === item.id && c.refund === refundMode);
+      if(existing){
+        if(!refundMode && item.stock < existing.qty + 1) return alert('Not enough stock');
+        existing.qty += 1;
+      } else {
+        const priceLBP = Number(item.priceUSD) * state.fx;
+        cart.push({id:item.id, name:item.name, qty:1, unitUSD:Number(item.priceUSD), unitLBP:priceLBP, refund: refundMode});
+      }
+      renderCart();
+    }
+
+    let refundMode=false;
+    const cart=[]; // {id,name,qty,unitUSD,unitLBP}
+    function renderCart(){
+      const tbody=$('#cartBody'); tbody.innerHTML='';
+      cart.forEach((l,idx)=>{
+        const tr=document.createElement('tr');
+        const isRefund = !!l.refund;
+        const unitDisp = fmtLBP(l.unitUSD*state.fx);
+        const totalLBP = l.unitUSD*l.qty*state.fx;
+        const totalDisp = isRefund ? `-${fmtLBP(totalLBP)}` : fmtLBP(totalLBP);
+        const qtyDisp = isRefund ? `-${l.qty}` : String(l.qty);
+        tr.innerHTML = `<td>${l.name}</td><td>${qtyDisp}</td><td>${unitDisp}</td><td>${totalDisp}</td><td><button class="btn warn" data-i="${idx}">✖</button></td>`;
+        tbody.appendChild(tr);
+      })
+      tbody.querySelectorAll('button').forEach(b=>b.onclick=()=>{ cart.splice(Number(b.dataset.i),1); renderCart(); })
+      const totalUSD = cart.reduce((s,l)=> s + (l.unitUSD*l.qty*(l.refund? -1:1)), 0);
+      $('#cartTotal').textContent = fmtLBP(totalUSD*state.fx);
+    }
+
+    function updateRefundButton(){
+      const btn = $('#refundToggle'); if(!btn) return;
+      btn.textContent = refundMode ? 'Refund: ON' : 'Refund: OFF';
+      btn.classList.toggle('warn', refundMode);
+      btn.classList.toggle('ghost', !refundMode);
+    }
+
+    // Removed old sellBtn handler since we now use clickable boxes
+
+    $('#checkoutBtn').onclick=()=>{
+      if(!cart.length) return alert('Cart empty');
+      // reduce stock + record each line as a sale entry
+      const t = new Date();
+      const staff = ($('#staffNameInput')?.value || localStorage.getItem('staffName') || '').trim();
+      const buyerId = ($('#selectedPosClientId')?.value || '').trim();
+      const buyer = buyerId ? state.clients.find(c=>c.id===buyerId) : null;
+      cart.forEach(l=>{
+        const it = state.items.find(x=>x.id===l.id); if(!it) return;
+        if(l.refund){
+          it.stock += l.qty;
+          state.sales.push({date:todayKey(), time:t.toLocaleTimeString(), type:'item', name:l.name, qty:-l.qty, amountUSD: -(l.unitUSD*l.qty), staff, clientId: buyerId || '', clientName: buyer? `${buyer.first} ${buyer.last}` : ''});
+        } else {
+          it.stock -= l.qty;
+          state.sales.push({date:todayKey(), time:t.toLocaleTimeString(), type:'item', name:l.name, qty:l.qty, amountUSD: l.unitUSD*l.qty, staff, clientId: buyerId || '', clientName: buyer? `${buyer.first} ${buyer.last}` : ''});
+        }
+      })
+      cart.splice(0,cart.length);
+      persistAll(); renderCart(); renderPos(); renderDashboard(); renderReports();
+      alert('Checked out!');
+    }
+
+    $('#debtBtn').onclick=()=>{
+      if(!cart.length) return alert('Cart empty');
+      const buyerId = ($('#selectedPosClientId')?.value || '').trim();
+      if(!buyerId) return alert('Please select a client to add debt');
+      const buyer = state.clients.find(c=>c.id===buyerId);
+      if(!buyer) return alert('Client not found');
+      
+      // Calculate total
+      let totalLBP = 0;
+      const items = [];
+      cart.forEach(l=>{
+        const itemTotal = Number(l.unitLBP) * Number(l.qty);
+        totalLBP += itemTotal;
+        items.push({name: l.name, qty: Number(l.qty), price: Number(l.unitLBP), total: itemTotal});
+        // Reduce stock
+        const it = state.items.find(x=>x.id===l.id);
+        if(it) it.stock -= l.qty;
+      });
+      
+      console.log('Debt calculation:', {totalLBP, items, cart});
+      
+      // Create debt record
+      const debt = {
+        id: crypto.randomUUID(),
+        clientId: buyerId,
+        clientName: `${buyer.first} ${buyer.last}`,
+        amount: Number(totalLBP),
+        currency: 'LBP',
+        date: todayKey(),
+        time: new Date().toLocaleTimeString(),
+        items: items,
+        paid: false
+      };
+      
+      state.debts.push(debt);
+      cart.splice(0,cart.length);
+      persistAll(); renderCart(); renderPos(); renderDashboard(); renderReports();
+      
+      // Show detailed confirmation
+      let msg = `Debt added for ${buyer.first} ${buyer.last}\n\n`;
+      msg += `Items:\n`;
+      items.forEach(it=>{
+        msg += `  ${it.name} x${it.qty} @ ${fmtLBP(it.price)} = ${fmtLBP(it.total)}\n`;
+      });
+      msg += `\nTotal: ${fmtLBP(totalLBP)}`;
+      alert(msg);
+    }
+
+    function renderPos(){ syncPosItems(); renderCart(); updateRefundButton(); renderDebts(); }
+    
+    // Add search listener for debts
+    const debtSearchInput = $('#debtSearch');
+    if(debtSearchInput){
+      debtSearchInput.addEventListener('input', renderDebts);
+    }
+    
+    // Export debts to Excel
+    const exportDebtsBtn = $('#exportDebtsBtn');
+    if(exportDebtsBtn){
+      exportDebtsBtn.onclick = ()=>{
+        if(!state.debts || state.debts.length === 0){
+          alert('No debts to export');
+          return;
+        }
+        
+        // Create CSV content
+        let csvContent = 'Client Name,Phone,Amount (LBP),Date,Time,Items,Status\n';
+        
+        // Sort debts (unpaid first)
+        const sortedDebts = [...state.debts].sort((a,b)=> {
+          if(a.paid === b.paid) return new Date(b.date) - new Date(a.date);
+          return a.paid ? 1 : -1;
+        });
+        
+        sortedDebts.forEach(debt=>{
+          const client = state.clients.find(c=>c.id===debt.clientId);
+          const phone = client ? (client.phone || '') : '';
+          const itemsList = debt.items.map(it=>{
+            const total = it.total || (it.price * it.qty);
+            return `${it.name} x${it.qty} @ ${Math.round(it.price)} = ${Math.round(total)}`;
+          }).join('; ');
+          const status = debt.paid ? 'Paid' : 'Unpaid';
+          
+          csvContent += `"${debt.clientName}","${phone}",${Math.round(debt.amount)},"${debt.date}","${debt.time || ''}","${itemsList}","${status}"\n`;
+        });
+        
+        // Add total row
+        const totalUnpaid = state.debts.filter(d=>!d.paid).reduce((sum, d)=>sum + (Number(d.amount) || 0), 0);
+        csvContent += `\n"TOTAL UNPAID",,${Math.round(totalUnpaid)},,,,\n`;
+        
+        // Create download link
+        const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        const fileName = `client_debts_${new Date().toISOString().split('T')[0]}.csv`;
+        
+        link.setAttribute('href', url);
+        link.setAttribute('download', fileName);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        alert('Debts exported successfully!');
+      };
+    }
+
+    function renderDebts(){
+      const tbody = $('#debtsBody');
+      if(!tbody) return;
+      tbody.innerHTML = '';
+      
+      // Initialize debts array if it doesn't exist
+      if(!state.debts) state.debts = [];
+      
+      // Get search query
+      const searchInput = $('#debtSearch');
+      const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+      
+      // Filter debts by search query
+      let filteredDebts = state.debts;
+      if(query){
+        filteredDebts = state.debts.filter(debt=>{
+          const client = state.clients.find(c=>c.id===debt.clientId);
+          if(!client) return debt.clientName.toLowerCase().includes(query);
+          const nameMatch = `${client.first} ${client.last}`.toLowerCase().includes(query);
+          const phoneMatch = (client.phone||'').includes(query);
+          return nameMatch || phoneMatch;
+        });
+      }
+      
+      // Calculate total unpaid debts (from all debts, not filtered)
+      let totalUnpaid = 0;
+      if(state.debts && state.debts.length > 0){
+        totalUnpaid = state.debts.filter(d=>!d.paid).reduce((sum, d)=>sum + (Number(d.amount) || 0), 0);
+      }
+      const totalEl = $('#totalDebts');
+      if(totalEl) totalEl.textContent = Math.round(totalUnpaid).toLocaleString('en-US') + ' LBP';
+      
+      if(!filteredDebts || filteredDebts.length === 0){
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#94a3b8">No debts found</td></tr>';
+        return;
+      }
+      
+      // Show unpaid debts first
+      const sortedDebts = [...filteredDebts].sort((a,b)=> {
+        if(a.paid === b.paid) return new Date(b.date) - new Date(a.date);
+        return a.paid ? 1 : -1;
+      });
+      
+      sortedDebts.forEach((debt, i)=>{
+        const tr = document.createElement('tr');
+        if(debt.paid) tr.style.opacity = '0.5';
+        
+        const itemsList = debt.items.map(it=>{
+          const total = it.total || (it.price * it.qty);
+          return `${it.name} x${it.qty} @ ${fmtLBP(it.price)} = ${fmtLBP(total)}`;
+        }).join(', ');
+        const itemsShort = debt.items.map(it=>`${it.name} x${it.qty}`).join(', ');
+        
+        tr.innerHTML = `
+          <td>${i+1}</td>
+          <td>${debt.clientName}</td>
+          <td class="mono" style="color:${debt.paid?'#22c55e':'#ef4444'}">${Math.round(debt.amount).toLocaleString('en-US')} LBP</td>
+          <td>${debt.date}</td>
+          <td class="clip" title="${itemsList}">${itemsShort}</td>
+          <td><span class="tag ${debt.paid?'status-ok':'status-expired'}">${debt.paid?'Paid':'Unpaid'}</span></td>
+          <td>
+            ${debt.paid 
+              ? ''
+              : `<button class="btn success" onclick="markDebtPaid('${debt.id}')">✅ Mark Paid</button>
+                 <button class="btn warn" onclick="deleteDebt('${debt.id}')">Cancel (Restock)</button>`
+            }
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function markDebtPaid(debtId){
+      const debt = state.debts.find(d=>d.id===debtId);
+      if(!debt) return;
+      
+      const confirm = window.confirm(`Mark debt as paid?\n\nClient: ${debt.clientName}\nAmount: ${fmtLBP(debt.amount)}`);
+      if(!confirm) return;
+      
+      debt.paid = true;
+      debt.paidDate = todayKey();
+      debt.paidTime = new Date().toLocaleTimeString();
+      
+      // Record as sale
+      const staff = ($('#staffNameInput')?.value || localStorage.getItem('staffName') || '').trim();
+      state.sales.push({
+        date: todayKey(),
+        time: debt.paidTime,
+        type: 'item',
+        name: `Debt Payment: ${debt.items.map(it=>`${it.name} x${it.qty}`).join(', ')}`,
+        qty: 1,
+        amountUSD: debt.amount / state.fx,
+        staff,
+        clientId: debt.clientId,
+        clientName: debt.clientName
+      });
+      
+      persistAll();
+      renderPos();
+      renderDashboard();
+      renderReports();
+      alert('Debt marked as paid!');
+    }
+
+    function deleteDebt(debtId){
+      const debt = state.debts.find(d=>d.id===debtId);
+      if(!debt) return;
+      // Do not allow deleting paid debts
+      if(debt.paid){
+        alert('Deleting paid debts is disabled.');
+        return;
+      }
+      
+      const confirm = window.confirm(`Cancel this unpaid debt and restock items?\n\nClient: ${debt.clientName}\nAmount: ${fmtLBP(debt.amount)}`);
+      if(!confirm) return;
+      
+      // If the debt is unpaid, restore items back to stock
+      if(Array.isArray(debt.items)){
+        debt.items.forEach(it=>{
+          const qty = Number(it.qty)||0;
+          if(!qty) return;
+          // Match items by name (debt items do not store item id)
+          const item = state.items.find(x=>x.name===it.name);
+          if(item){ item.stock = Number(item.stock||0) + qty; }
+        });
+      }
+      
+      state.debts = state.debts.filter(d=>d.id!==debtId);
+      persistAll();
+      renderPos();
+      alert('Debt cancelled and items restocked!');
+    }
+
+    function showClientDebt(clientId){
+      const client = state.clients.find(c=>c.id===clientId);
+      if(!client) return alert('Client not found');
+      
+      const clientDebts = state.debts.filter(d=>d.clientId===clientId && !d.paid);
+      
+      if(clientDebts.length === 0){
+        return; // Don't show anything if no debt
+      }
+      
+      const totalDebt = clientDebts.reduce((sum, d)=>sum + (Number(d.amount) || 0), 0);
+      let message = `🍩 Debt for ${client.first} ${client.last}\n\n`;
+      message += `Total Unpaid: ${fmtLBP(totalDebt)}\n\n`;
+      message += `Details:\n`;
+      clientDebts.forEach((debt, i)=>{
+        message += `${i+1}. ${debt.date} - ${fmtLBP(debt.amount)}\n`;
+        debt.items.forEach(it=>{
+          const total = it.total || (it.price * it.qty);
+          message += `   • ${it.name} x${it.qty} @ ${fmtLBP(it.price)} = ${fmtLBP(total)}\n`;
+        });
+        message += `\n`;
+      });
+      
+      alert(message);
+    }
+
+    $('#refundToggle').onclick = ()=>{ refundMode = !refundMode; updateRefundButton(); }
+
+    // POS client search to attach buyer
+    const posSearch = $('#posClientSearch');
+    if(posSearch){
+      posSearch.addEventListener('input',(e)=>{
+        const q = (e.target.value||'').trim().toLowerCase();
+        const box = $('#posClientSearchResults'); if(box) box.innerHTML='';
+        if(!q){ const hid=$('#selectedPosClientId'); if(hid) hid.value=''; return; }
+        const list = state.clients.filter(c=> (`${c.first} ${c.last}`.toLowerCase().includes(q) || (c.phone||'').includes(q)) ).slice(0,6);
+        list.forEach(c=>{
+          const div = document.createElement('div');
+          div.style.padding='8px'; div.style.cursor='pointer';
+          div.textContent = `${c.first} ${c.last} (${c.phone||'No phone'})`;
+          div.onmouseover=()=>div.style.background='#172038';
+          div.onmouseout=()=>div.style.background='transparent';
+          div.onclick=()=>{
+            const hid = $('#selectedPosClientId'); if(hid) hid.value=c.id;
+            const inp = $('#posClientSearch'); if(inp) inp.value = `${c.first} ${c.last}`;
+            if(box) box.innerHTML='';
+          }
+          if(box) box.appendChild(div);
+        })
+      })
+    }
+
+    // ---------- Reports & Dashboard ----------
+    function computeTotals(){
+      const daily = {}, dailyPos = {}, dailyPackage = {};
+      state.sales.forEach(s=>{
+        const usd = Number(s.amountUSD||0);
+        daily[s.date] = (daily[s.date]||0) + usd;
+        if(s.type === 'item'){
+          dailyPos[s.date] = (dailyPos[s.date]||0) + usd;
+        } else if (s.type === 'package'){
+          dailyPackage[s.date] = (dailyPackage[s.date]||0) + usd;
+        }
+        // Expenses are not added here - they're handled separately
+      })
+      const today = daily[todayKey()]||0;
+      const todayPos = dailyPos[todayKey()]||0;
+      const todayPackage = dailyPackage[todayKey()]||0;
+      const m={}, y={};
+      Object.entries(daily).forEach(([d,usd])=>{
+        m[monthKey(d)] = (m[monthKey(d)]||0) + usd;
+        y[yearKey(d)] = (y[yearKey(d)]||0) + usd;
+      })
+      return {daily, monthly:m, yearly:y, todayUSD:today, todayPosUSD:todayPos, todayPackageUSD:todayPackage};
+    }
+
+    function renderDashboard(){
+      const {todayPosUSD, todayPackageUSD} = computeTotals();
+      
+      // Calculate expenses separately for today
+      const todayDateKey = todayKey();
+      let expensesUSD = 0;
+      let expensesLBP = 0;
+      
+      state.sales.filter(s=>s.date===todayDateKey).forEach(s=>{
+        if(s.type === 'expense-usd'){
+          expensesUSD += Number(s.amountUSD||0); // Already negative
+        } else if(s.type === 'expense-lbp'){
+          expensesLBP += Number(s.amountUSD||0); // Already negative
+        }
+      });
+      
+      // Apply expenses to respective totals
+      const finalPackageUSD = todayPackageUSD + expensesUSD;
+      const finalPosUSD = todayPosUSD + expensesLBP;
+      
+      $('#dashPackageUSD').textContent = fmtUSD(finalPackageUSD);
+      $('#dashPosLBP').textContent = fmtLBP(finalPosUSD*state.fx);
+      $('#fxNow').textContent = state.fx.toLocaleString('en-US');
+
+      // latest sales table (uses selected day if set)
+      const dateKey = state.selectedDay || todayKey();
+      const titleEl = $('#todaySalesTitle');
+      if(titleEl) titleEl.textContent = state.selectedDay ? `Latest Sales (${dateKey})` : 'Latest Sales (Today)';
+      const resetBtn = $('#resetLatest'); if(resetBtn) resetBtn.style.display = state.selectedDay ? 'inline-block' : 'none';
+      const tbody = $('#todaySalesBody'); tbody.innerHTML='';
+      state.sales.filter(s=>s.date===dateKey).slice(-20).reverse().forEach((s,i)=>{
+        const tr=document.createElement('tr');
+        const isNeg = Number(s.qty||0) < 0 || Number(s.amountUSD||0) < 0;
+        const qtyDisp = isNeg ? `-${Math.abs(Number(s.qty||0))}` : String(s.qty||0);
+        const usdAbs = Math.abs(Number(s.amountUSD||0));
+        const lbpAbs = Math.abs(usdAbs * state.fx);
+        
+        // Determine display based on type and currency
+        let amtHtml;
+        if(s.type === 'item' || s.type === 'expense-lbp'){
+          amtHtml = `<span class="mono" style="color:${isNeg?'#ef4444':'#16a34a'}">${(isNeg?'-':'')+fmtLBP(lbpAbs)}</span>`;
+        } else {
+          amtHtml = `<span class="mono" style="color:${isNeg?'#ef4444':'#16a34a'}">${(isNeg?'-':'')+fmtUSD(usdAbs)}</span>`;
+        }
+        
+        const nameCell = s.type==='package' ? `<span class="clip">${s.name}</span> — <span class="clip">${s.clientName||''}</span>` : `<span class="clip">${s.name}</span>`;
+        tr.innerHTML = `<td>${i+1}</td><td>${s.type}</td><td>${nameCell}</td><td style="text-align:right">${qtyDisp}</td><td style="text-align:right">${amtHtml}</td><td>${s.time}</td>`;
+        tbody.appendChild(tr);
+      })
+    }
+
+    function getDaysAgo(days) {
+      const d = new Date();
+      d.setDate(d.getDate() - days);
+      return d.toISOString().split('T')[0];
+    }
+
+    // Function to export new members to Excel
+    function exportNewMembersToExcel() {
+      // Get filtered members
+      const members = getFilteredNewMembers();
+      
+      // Create CSV content
+      let csvContent = 'data:text/csv;charset=utf-8,';
+      
+      // Add headers
+      csvContent += 'Date,Name,Phone,Referred By\r\n';
+      
+      // Add data rows
+      members.forEach(member => {
+        const row = [
+          `"${member.joined || ''}"`,
+          `"${(member.first || '') + ' ' + (member.last || '')}"`,
+          `"${member.phone || ''}"`,
+          `"${member.referrals ? member.referrals.join(', ') : ''}"`
+        ];
+        csvContent += row.join(',') + '\r\n';
+      });
+      
+      // Create download link
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', `new_members_${todayKey()}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Function to get filtered new members based on current filters
+    function getFilteredNewMembers() {
+      const startDate = $('#newMembersStartDate')?.value || '';
+      const endDate = $('#newMembersEndDate')?.value || '';
+      const searchQuery = ($('#newMembersSearchInput')?.value || '').trim().toLowerCase();
+      
+      return state.clients
+        .filter(c => {
+          // Filter by join date range
+          if (startDate && c.joined && c.joined < startDate) return false;
+          if (endDate && c.joined && c.joined > endDate) return false;
+          
+          // If no date filters, show last 30 days by default
+          if (!startDate && !endDate) {
+            const thirtyDaysAgo = getDaysAgo(30);
+            if (!c.joined || c.joined < thirtyDaysAgo) return false;
+          }
+          
+          // Search filter
+          if (searchQuery) {
+            const nameMatch = `${c.first} ${c.last}`.toLowerCase().includes(searchQuery);
+            const phoneMatch = (c.phone || '').toLowerCase().includes(searchQuery);
+            const referralMatch = c.referrals && c.referrals.some(r => r.toLowerCase().includes(searchQuery));
+            
+            if (!nameMatch && !phoneMatch && !referralMatch) return false;
+          }
+          
+          return true;
+        })
+        .sort((a, b) => (b.joined || '').localeCompare(a.joined || ''));
+    }
+
+
+    function renderNewMembersReport() {
+      const today = todayKey();
+      const currentMonth = today.substring(0, 7); // YYYY-MM
+      
+      // Get last month (handles year transition)
+      const lastMonthDate = new Date();
+      lastMonthDate.setMonth(lastMonthDate.getMonth() - 1);
+      const lastMonth = lastMonthDate.toISOString().substring(0, 7);
+
+      // Get filtered members
+      const newMembers = getFilteredNewMembers();
+      
+      // Calculate statistics for current month (unfiltered)
+      const thisMonthCount = state.clients
+        .filter(c => c.joined && c.joined.startsWith(currentMonth))
+        .length;
+        
+      const lastMonthCount = state.clients
+        .filter(c => c.joined && c.joined.startsWith(lastMonth))
+        .length;
+      
+      const percentChange = lastMonthCount > 0 
+        ? Math.round(((thisMonthCount - lastMonthCount) / lastMonthCount) * 100)
+        : thisMonthCount > 0 ? 100 : 0;
+
+      // Update UI
+      const totalEl = $('#totalNewMembers');
+      const thisMonthEl = $('#newMembersThisMonth');
+      const changeEl = $('#monthlyChange');
+      const listEl = $('#newMembersList');
+
+      if (totalEl) totalEl.textContent = newMembers.length;
+      if (thisMonthEl) thisMonthEl.textContent = thisMonthCount;
+      
+      if (changeEl) {
+        changeEl.textContent = `${percentChange >= 0 ? '+' : ''}${percentChange}% from last month`;
+        changeEl.style.color = percentChange >= 0 ? '#22c55e' : '#ef4444';
+      }
+
+      // Update members list
+      if (listEl) {
+        listEl.innerHTML = newMembers.map(member => `
+          <tr>
+            <td>${member.joined || ''}</td>
+            <td>${member.first || ''} ${member.last || ''}</td>
+            <td>${member.phone || ''}</td>
+            <td>${member.referrals ? member.referrals.join(', ') : ''}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    // Initialize event listeners for new members report
+    function initNewMembersReport() {
+      // Add event listeners for filters
+      const startDateEl = $('#newMembersStartDate');
+      const endDateEl = $('#newMembersEndDate');
+      const searchEl = $('#newMembersSearchInput');
+      const clearBtn = $('#clearNewMembersFilters');
+      
+      if (startDateEl) startDateEl.onchange = renderNewMembersReport;
+      if (endDateEl) endDateEl.onchange = renderNewMembersReport;
+      if (searchEl) searchEl.oninput = renderNewMembersReport;
+      if (clearBtn) {
+        clearBtn.onclick = () => {
+          if (startDateEl) startDateEl.value = '';
+          if (endDateEl) endDateEl.value = '';
+          if (searchEl) searchEl.value = '';
+          renderNewMembersReport();
+        };
+      }
+      
+      // Add event listener for export button
+      $('#exportNewMembersBtn').addEventListener('click', exportNewMembersToExcel);
+    }
+
+    // Render all clients table with filtering
+    function renderAllClientsTable() {
+      const tbody = $('#allClientsTable');
+      if (!tbody) return;
+      
+      const searchQuery = ($('#allClientsSearchInput')?.value || '').trim().toLowerCase();
+      const startDate = $('#allClientsStartDate')?.value || '';
+      const endDate = $('#allClientsEndDate')?.value || '';
+      
+      tbody.innerHTML = '';
+      
+      // Get all clients
+      const allClients = state.clients;
+      
+      // Apply filters
+      const filteredClients = allClients.filter(client => {
+        const sub = state.subs
+          .filter(s => s.clientId === client.id)
+          .sort((a, b) => new Date(b.end) - new Date(a.end))[0];
+        
+        // Search filter
+        if (searchQuery) {
+          const nameMatch = `${client.first} ${client.last}`.toLowerCase().includes(searchQuery);
+          const phoneMatch = (client.phone || '').toLowerCase().includes(searchQuery);
+          const referralMatch = client.referrals && client.referrals.some(r => r.toLowerCase().includes(searchQuery));
+          
+          if (!nameMatch && !phoneMatch && !referralMatch) return false;
+        }
+        
+        // Date filters (only apply if client has subscription history)
+        if (sub) {
+          if (startDate && sub.start < startDate) return false;
+          if (endDate && sub.end > endDate) return false;
+        }
+        
+        return true;
+      });
+      
+      // Populate table
+      filteredClients.forEach(client => {
+        const sub = state.subs
+          .filter(s => s.clientId === client.id)
+          .sort((a, b) => new Date(b.end) - new Date(a.end))[0];
+        
+        const isActive = sub && sub.end >= todayKey();
+        const status = isActive ? 'Active' : 'Expired';
+        const statusClass = isActive ? 'status-ok' : 'status-expired';
+        
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${client.first} ${client.last}</td>
+          <td class="mono">${client.phone || '—'}</td>
+          <td>${client.referrals ? client.referrals.join(', ') : '—'}</td>
+          <td>${sub ? sub.start : '—'}</td>
+          <td>${sub ? sub.end : '—'}</td>
+          <td><span class="tag ${statusClass}">${status}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Render active clients table with filtering
+    function renderActiveClientsTable() {
+      const tbody = $('#activeClientsTable');
+      if (!tbody) return;
+      
+      const searchQuery = ($('#activeSearchInput')?.value || '').trim().toLowerCase();
+      const startDate = $('#activeStartDate')?.value || '';
+      const endDate = $('#activeEndDate')?.value || '';
+      
+      tbody.innerHTML = '';
+      
+      // Get active clients
+      const activeClients = state.clients.filter(client => {
+        const sub = state.subs
+          .filter(s => s.clientId === client.id)
+          .sort((a, b) => new Date(b.end) - new Date(a.end))[0];
+        
+        return sub && sub.end >= todayKey();
+      });
+      
+      // Apply filters
+      const filteredClients = activeClients.filter(client => {
+        const sub = state.subs
+          .filter(s => s.clientId === client.id)
+          .sort((a, b) => new Date(b.end) - new Date(a.end))[0];
+        
+        // Search filter
+        if (searchQuery) {
+          const nameMatch = `${client.first} ${client.last}`.toLowerCase().includes(searchQuery);
+          const phoneMatch = (client.phone || '').toLowerCase().includes(searchQuery);
+          const referralMatch = client.referrals && client.referrals.some(r => r.toLowerCase().includes(searchQuery));
+          
+          if (!nameMatch && !phoneMatch && !referralMatch) return false;
+        }
+        
+        // Date filters
+        if (startDate && sub && sub.start < startDate) return false;
+        if (endDate && sub && sub.end > endDate) return false;
+        
+        return true;
+      });
+      
+      // Populate table
+      filteredClients.forEach(client => {
+        const sub = state.subs
+          .filter(s => s.clientId === client.id)
+          .sort((a, b) => new Date(b.end) - new Date(a.end))[0];
+        
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${client.first} ${client.last}</td>
+          <td class="mono">${client.phone || '—'}</td>
+          <td>${client.referrals ? client.referrals.join(', ') : '—'}</td>
+          <td>${sub ? sub.start : '—'}</td>
+          <td>${sub ? sub.end : '—'}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Render expired clients table with filtering
+    function renderExpiredClientsTable() {
+      const tbody = $('#expiredClientsTable');
+      if (!tbody) return;
+      
+      const searchQuery = ($('#expiredSearchInput')?.value || '').trim().toLowerCase();
+      const startDate = $('#expiredStartDate')?.value || '';
+      const endDate = $('#expiredEndDate')?.value || '';
+      
+      tbody.innerHTML = '';
+      
+      // Get expired clients (including inactive)
+      const expiredClients = state.clients.filter(client => {
+        const sub = state.subs
+          .filter(s => s.clientId === client.id)
+          .sort((a, b) => new Date(b.end) - new Date(a.end))[0];
+        
+        return !sub || sub.end < todayKey();
+      });
+      
+      // Apply filters
+      const filteredClients = expiredClients.filter(client => {
+        const sub = state.subs
+          .filter(s => s.clientId === client.id)
+          .sort((a, b) => new Date(b.end) - new Date(a.end))[0];
+        
+        // Search filter
+        if (searchQuery) {
+          const nameMatch = `${client.first} ${client.last}`.toLowerCase().includes(searchQuery);
+          const phoneMatch = (client.phone || '').toLowerCase().includes(searchQuery);
+          const referralMatch = client.referrals && client.referrals.some(r => r.toLowerCase().includes(searchQuery));
+          
+          if (!nameMatch && !phoneMatch && !referralMatch) return false;
+        }
+        
+        // Date filters (only apply if client has subscription history)
+        if (sub) {
+          if (startDate && sub.start < startDate) return false;
+          if (endDate && sub.end > endDate) return false;
+        }
+        
+        return true;
+      });
+      
+      // Populate table
+      filteredClients.forEach(client => {
+        const sub = state.subs
+          .filter(s => s.clientId === client.id)
+          .sort((a, b) => new Date(b.end) - new Date(a.end))[0];
+        
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${client.first} ${client.last}</td>
+          <td class="mono">${client.phone || '—'}</td>
+          <td>${client.referrals ? client.referrals.join(', ') : '—'}</td>
+          <td>${sub ? sub.start : '—'}</td>
+          <td>${sub ? sub.end : '—'}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Initialize client table filters
+    function initClientTableFilters() {
+      // All clients filters
+      const allClientsSearch = $('#allClientsSearchInput');
+      const allClientsStartDate = $('#allClientsStartDate');
+      const allClientsEndDate = $('#allClientsEndDate');
+      const clearAllClientsBtn = $('#clearAllClientsFilters');
+      
+      if (allClientsSearch) allClientsSearch.oninput = renderAllClientsTable;
+      if (allClientsStartDate) allClientsStartDate.onchange = renderAllClientsTable;
+      if (allClientsEndDate) allClientsEndDate.onchange = renderAllClientsTable;
+      if (clearAllClientsBtn) {
+        clearAllClientsBtn.onclick = () => {
+          if (allClientsSearch) allClientsSearch.value = '';
+          if (allClientsStartDate) allClientsStartDate.value = '';
+          if (allClientsEndDate) allClientsEndDate.value = '';
+          renderAllClientsTable();
+        };
+      }
+      
+      // Active clients filters
+      const activeSearch = $('#activeSearchInput');
+      const activeStartDate = $('#activeStartDate');
+      const activeEndDate = $('#activeEndDate');
+      const clearActiveBtn = $('#clearActiveFilters');
+      
+      if (activeSearch) activeSearch.oninput = renderActiveClientsTable;
+      if (activeStartDate) activeStartDate.onchange = renderActiveClientsTable;
+      if (activeEndDate) activeEndDate.onchange = renderActiveClientsTable;
+      if (clearActiveBtn) {
+        clearActiveBtn.onclick = () => {
+          if (activeSearch) activeSearch.value = '';
+          if (activeStartDate) activeStartDate.value = '';
+          if (activeEndDate) activeEndDate.value = '';
+          renderActiveClientsTable();
+        };
+      }
+      
+      // Expired clients filters
+      const expiredSearch = $('#expiredSearchInput');
+      const expiredStartDate = $('#expiredStartDate');
+      const expiredEndDate = $('#expiredEndDate');
+      const clearExpiredBtn = $('#clearExpiredFilters');
+      
+      if (expiredSearch) expiredSearch.oninput = renderExpiredClientsTable;
+      if (expiredStartDate) expiredStartDate.onchange = renderExpiredClientsTable;
+      if (expiredEndDate) expiredEndDate.onchange = renderExpiredClientsTable;
+      if (clearExpiredBtn) {
+        clearExpiredBtn.onclick = () => {
+          if (expiredSearch) expiredSearch.value = '';
+          if (expiredStartDate) expiredStartDate.value = '';
+          if (expiredEndDate) expiredEndDate.value = '';
+          renderExpiredClientsTable();
+        };
+      }
+    }
+
+    // Update client export totals in reports
+    function updateClientExportTotals() {
+      const subsMap = new Map(state.subs.map(s=>[s.clientId,s]));
+      let activeCount = 0;
+      let expiredCount = 0;
+      
+      state.clients.forEach(c => {
+        const sub = subsMap.get(c.id);
+        const end = sub ? sub.end : null;
+        const expired = end && (end < todayKey());
+        
+        if (end) {
+          if (expired) {
+            expiredCount++;
+          } else {
+            activeCount++;
+          }
+        } else {
+          // Treat inactive clients as expired
+          expiredCount++;
+        }
+      });
+      
+      // Update the totals display in reports
+      const reportClientsTotal = $('#reportClientsTotal');
+      const reportActiveTotal = $('#reportActiveTotal');
+      const reportExpiredTotal = $('#reportExpiredTotal');
+
+      // Clear All and Active totals per request; only show Expired total
+      if (reportClientsTotal) reportClientsTotal.textContent = '';
+      if (reportActiveTotal) reportActiveTotal.textContent = '';
+      if (reportExpiredTotal) reportExpiredTotal.textContent = expiredCount;
+    }
+
+    // Add event listeners for export buttons (run once)
+    let exportButtonsInitialized = false;
+    function initExportButtons() {
+      if (exportButtonsInitialized) return;
+      
+      const exportAllBtn = $('#exportAllClientsBtn');
+      const exportActiveBtn = $('#exportActiveClientsBtn');
+      const exportExpiredBtn = $('#exportExpiredClientsBtn');
+      
+      if (exportAllBtn) exportAllBtn.onclick = exportAllClientsToExcel;
+      if (exportActiveBtn) exportActiveBtn.onclick = exportActiveClientsToExcel;
+      if (exportExpiredBtn) exportExpiredBtn.onclick = exportExpiredClientsToExcel;
+      
+      exportButtonsInitialized = true;
+    }
+
+    // Track if new members report is initialized
+    let isNewMembersReportInitialized = false;
+
+    function renderReports(){
+      // Update client export totals
+      updateClientExportTotals();
+      
+      // Initialize export buttons
+      initExportButtons();
+      
+      // Initialize and render client tables
+      initClientTableFilters();
+      renderAllClientsTable();
+      renderActiveClientsTable();
+      renderExpiredClientsTable();
+      
+      // Initialize new members report on first load
+      if (!isNewMembersReportInitialized) {
+        initNewMembersReport();
+        isNewMembersReportInitialized = true;
+      }
+      
+      // Render the new members report
+      renderNewMembersReport();
+      
+      // Read filters
+      const q = ($('#repSearch')?.value || '').trim().toLowerCase();
+      const start = ($('#repStart')?.value || '').trim();
+      const end = ($('#repEnd')?.value || '').trim();
+      const month = ($('#repMonth')?.value || '').trim(); // YYYY-MM
+      const year = ($('#repYear')?.value || '').trim();   // YYYY
+
+      // Build unique day list from sales and apply filters
+      const allDays = Array.from(new Set(state.sales.map(s=>s.date))).filter(d=>{
+        if(!d) return false;
+        if(q && !d.toLowerCase().includes(q)) return false;
+        if(month && !d.startsWith(month)) return false;
+        if(year && !d.startsWith(year)) return false;
+        if(start && d < start) return false;
+        if(end && d > end) return false;
+        return true;
+      }).sort((a,b)=> b.localeCompare(a));
+
+      // Separate per-day sums by currency source
+      const dayUSD = new Map(); // packages and USD expenses
+      const dayLBP = new Map(); // POS items and LBP expenses
+      state.sales.forEach(s=>{
+        const d = s.date; if(!d || allDays.indexOf(d)===-1) return;
+        const amtUSD = Number(s.amountUSD||0);
+        if(s.type==='item' || s.type==='expense-lbp'){
+          const fx = Number(s.fx || state.fx || 0);
+          const lbp = amtUSD * fx;
+          dayLBP.set(d, (dayLBP.get(d)||0) + lbp);
+        } else if(s.type==='package' || s.type==='expense-usd'){
+          dayUSD.set(d, (dayUSD.get(d)||0) + amtUSD);
+        }
+      });
+
+      // Render By Day
+      const dBody = $('#repDaily'); 
+      dBody.innerHTML = '';
+      let daySumUSD = 0;
+      let daySumLBP = 0;
+      allDays.forEach(d => {
+        const usd = Number(dayUSD.get(d)||0);
+        const lbp = Number(dayLBP.get(d)||0);
+        daySumUSD += usd;
+        daySumLBP += lbp;
+        const tr = document.createElement('tr');
+        tr.style.cursor = 'pointer';
+        if(state.selectedDay && state.selectedDay===d){ tr.style.background = '#12204b'; }
+        tr.onclick = ()=>{ state.selectedDay = d; renderDashboard(); renderReports(); };
+        const negUSD = usd < 0; const negLBP = lbp < 0;
+        const usdHtml = `<span class="mono" style="color:${negUSD?'#ef4444':'#16a34a'}">${(negUSD?'-':'')+fmtUSD(Math.abs(usd))}</span>`;
+        const lbpHtml = `<span class="mono" style="color:${negLBP?'#ef4444':'#16a34a'}">${(negLBP?'-':'')+fmtLBP(Math.abs(lbp))}</span>`;
+        tr.innerHTML=`<td>${d}</td><td style="text-align:right">${usdHtml}</td><td style="text-align:right">${lbpHtml}</td>`;
+        dBody.appendChild(tr);
+      })
+      const dTotalUSDEl = $('#repDailyTotalUSD'); if(dTotalUSDEl) dTotalUSDEl.textContent = fmtUSD(daySumUSD);
+      const dTotalLBPEl = $('#repDailyTotalLBP'); if(dTotalLBPEl) dTotalLBPEl.textContent = fmtLBP(daySumLBP);
+
+      // Wire filter inputs and buttons (idempotent using direct property handlers)
+      const s = $('#repSearch'); if(s) s.oninput = renderReports;
+      const s1 = $('#repStart'); if(s1) s1.onchange = renderReports;
+      const s2 = $('#repEnd'); if(s2) s2.onchange = renderReports;
+      const s3 = $('#repMonth'); if(s3) s3.onchange = renderReports;
+      const s4 = $('#repYear'); if(s4) s4.oninput = renderReports;
+      const clr = $('#repClear'); if(clr) clr.onclick = ()=>{
+        if(s) s.value=''; if(s1) s1.value=''; if(s2) s2.value=''; if(s3) s3.value=''; if(s4) s4.value='';
+        state.selectedDay = null; renderDashboard(); renderReports();
+      };
+      const exp = $('#repExport'); if(exp) exp.onclick = ()=>{
+        const rows = dayArr.map(([d,usd])=> `${d},${Number(usd||0).toFixed(2)},${Math.round(Number(usd||0)*state.fx)}`);
+        const csv = ['Date,Total USD,Total LBP', ...rows].join('\n');
+        const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href=url; a.download='daily_report.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      };
+      
+      // Backup all reports to a file
+      const backupBtn = $('#repBackup'); 
+      if (backupBtn) backupBtn.onclick = () => {
+        try {
+          // Get all sales data
+          const salesData = state.sales.map(sale => ({
+            date: sale.date,
+            time: sale.time,
+            type: sale.type,
+            name: sale.name,
+            clientName: sale.clientName || '',
+            qty: sale.qty || 1,
+            amountUSD: sale.amountUSD || 0,
+            amountLBP: Math.round((sale.amountUSD || 0) * (sale.fx || state.fx)),
+            staff: sale.staff || ''
+          }));
+          
+          // Create CSV content
+          const headers = ['Date', 'Time', 'Type', 'Name', 'Client', 'Qty', 'Amount (USD)', 'Amount (LBP)', 'Staff'];
+          const csvRows = [
+            headers.join(','),
+            ...salesData.map(sale => [
+              `"${sale.date}"`,
+              `"${sale.time}"`,
+              `"${sale.type}"`,
+              `"${sale.name}"`,
+              `"${sale.clientName}"`,
+              sale.qty,
+              sale.amountUSD.toFixed(2),
+              sale.amountLBP,
+              `"${sale.staff}"`
+            ].join(','))
+          ];
+          
+          // Create and download the file
+          const csvContent = csvRows.join('\n');
+          const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          const today = new Date().toISOString().split('T')[0];
+          a.href = url;
+          a.download = `reports_backup_${today}.csv`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          
+          alert('✅ Backup completed successfully! File saved as reports_backup_' + today + '.csv');
+        } catch (error) {
+          console.error('Error creating backup:', error);
+          alert('❌ Error creating backup. Please try again.');
+        }
+      };
+
+      // Render daily details if a day is selected (unified table)
+      const det = $('#repDetails');
+      if(det){
+        if(!state.selectedDay){ det.innerHTML = ''; }
+        else {
+          const sel = state.selectedDay;
+          const daySales = state.sales.filter(s=>s.date===sel);
+          const rows = daySales.map((s,i)=>{
+            const isNeg = Number(s.qty||0) < 0 || Number(s.amountUSD||0) < 0;
+            const usdAbs = Math.abs(Number(s.amountUSD||0));
+            const lbpAbs = Math.abs(Number(s.amountUSD||0) * state.fx);
+            const usdStr = (isNeg? '-' : '') + fmtUSD(usdAbs);
+            const lbpStr = (isNeg? '-' : '') + fmtLBP(lbpAbs);
+            const qtyStr = isNeg? `-${Math.abs(Number(s.qty||0))}` : String(s.qty||0);
+            let usdStyle = `class=\"mono\" style=\"text-align:right; color:${isNeg?'#ef4444':'#16a34a'}\"`;
+            const lbpStyle = `class=\"mono\" style=\"text-align:right; color:${isNeg?'#ef4444':'#16a34a'}\"`;
+            const usdText = (s.type==='item') ? '—' : usdStr; // POS items: show only LBP
+            if(s.type==='item'){ usdStyle = `class=\"mono\" style=\"text-align:right; color:#9aa6bd\"`; }
+            return `<tr>
+              <td>${i+1}</td>
+              <td>${s.type}</td>
+              <td>${s.time}</td>
+              <td><span class=\"clip\">${s.name}</span></td>
+              <td style=\"text-align:right\">${qtyStr}</td>
+              <td ${usdStyle}>${usdText}</td>
+              <td ${lbpStyle}>${lbpStr}</td>
+              <td><span class=\"clip\">${s.staff||''}</span></td>
+              <td><span class=\"clip\">${s.clientName||''}</span></td>
+            </tr>`;
+          }).join('');
+          const totalUSD = daySales.reduce((a,s)=> a + (s.type==='package' ? Number(s.amountUSD||0) : 0), 0);
+          const totalLBP = daySales.reduce((a,s)=> a + (s.type==='item' ? Number(s.amountUSD||0) * state.fx : 0), 0);
+          det.innerHTML = `
+            <div class=\"card\">
+              <h3>Daily Details (${sel})</h3>
+              <div class=\"table-wrap\">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th><th>Type</th><th>Time</th><th>Item / Package</th>
+                    <th style=\"text-align:right\">Qty</th>
+                    <th style=\"text-align:right\">USD</th>
+                    <th style=\"text-align:right\">LBP</th>
+                    <th>Staff</th><th>Client</th>
+                  </tr>
+                </thead>
+                <tbody>${rows || `<tr><td colspan='9' class='small'>No sales</td></tr>`}</tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan=\"5\"><strong>Total</strong></td>
+                    <td class=\"mono\" style=\"text-align:right\"><strong>${fmtUSD(totalUSD)}</strong></td>
+                    <td class=\"mono\" style=\"text-align:right\"><strong>${fmtLBP(totalLBP)}</strong></td>
+                    <td colspan=\"2\"></td>
+                  </tr>
+                </tfoot>
+              </table>
+              </div>
+            </div>`;
+        }
+      }
+    }
+
+    // ---------- Settings ----------
+    function addItem(name, priceUSD, stock){
+      state.items.push({id:crypto.randomUUID(), name, priceUSD:Number(priceUSD||0), stock:Number(stock||0)});
+      persistAll(); renderSettings(); renderPos();
+    }
+    function removeItem(id){ state.items = state.items.filter(i=>i.id!==id); persistAll(); renderSettings(); renderPos(); }
+
+    function addPackage(name, price, currency, start, end){
+      const durationDays = (start && end) ? Math.max(1, daysBetween(start, end) + 1) : 0; // inclusive
+      state.packages.push({id:crypto.randomUUID(), name, price:Number(price||0), currency, start:start||'', end:end||'', durationDays});
+      persistAll(); renderSettings(); syncPackageSelector();
+    }
+    function removePackage(id){ state.packages = state.packages.filter(p=>p.id!==id); persistAll(); renderSettings(); syncPackageSelector(); }
+
+    $('#addItemBtn').onclick=()=>{
+      const n=$('#itemName').value.trim(); const pLBP=Number($('#itemPriceLBP').value||0); const s=Number($('#itemStock').value||0);
+      const pUSD = pLBP / state.fx;
+      addItem(n,pUSD,s); $('#itemName').value=''; $('#itemPriceLBP').value=''; $('#itemStock').value='';
+    }
+    $('#addPackBtn').onclick=()=>{
+      const nameEl = $('#packName'); const priceEl = $('#packPrice'); const curEl = $('#packCurrency');
+      const startEl = $('#packStart'); const endEl = $('#packEnd'); const durEl = $('#packDuration');
+      const n=(nameEl?.value||'').trim(); const pr=Number(priceEl?.value||0); const cur=curEl?.value||'USD';
+      let st=startEl?.value||''; let en=endEl?.value||''; let dur=Number(durEl?.value||0);
+      if(!n) return alert('Package name required');
+      if(dur>0 && st){ en = addDaysISO(st, dur - 1); if(endEl) endEl.value=en; }
+      addPackage(n,pr,cur,st,en);
+      if(nameEl) nameEl.value=''; if(priceEl) priceEl.value=''; if(startEl) startEl.value=''; if(endEl) endEl.value=''; if(durEl) durEl.value='';
+    }
+
+    // Auto-update End when Start or Duration changes (New Package form)
+    (function initPackageFormSync(){
+      const startEl = $('#packStart'); const durEl = $('#packDuration'); const endEl = $('#packEnd');
+      if(!startEl || !durEl || !endEl) return;
+      const updateEnd = ()=>{ const st=startEl.value; const d=Number(durEl.value||0); if(st && d>0){ endEl.value = addDaysISO(st, d-1); } };
+      startEl.addEventListener('change', updateEnd);
+      durEl.addEventListener('input', updateEnd);
+      endEl.addEventListener('change', ()=>{ const st=startEl.value; const en=endEl.value; if(st && en){ const d=daysBetween(st,en)+1; durEl.value = d>0? String(d):''; } });
+    })();
+
+    // ---------- Settings: Refund Subscription (Search UI) ----------
+    function updateRefundStatusById(clientId){
+      const status = $('#refundStatus'); const btn = $('#refundDoBtn');
+      if(!status || !btn){ return; }
+      btn.disabled = true;
+      if(!clientId){ status.textContent = 'Search and select a client to refund.'; return; }
+      const client = state.clients.find(c=>c.id===clientId);
+      const sub = state.subs.find(s=>s.clientId===clientId) || null;
+      if(!client){ status.textContent = 'Client not found.'; return; }
+      if(!sub){ status.textContent = `${client.first} ${client.last}: No subscription.`; return; }
+      const pack = state.packages.find(p=>p.id===sub.packageId) || null;
+      const expired = (sub.end < todayKey());
+      status.textContent = `${client.first} ${client.last}: ${(pack?pack.name:'Unknown Package')} | ${sub.start} → ${sub.end} | ${expired? 'Expired':'Active'}`;
+      btn.disabled = false; // allow refund even if expired
+    }
+
+    function initRefundSearch(){
+      const input = $('#refundClientSearch'); const results = $('#refundClientSearchResults');
+      const hidden = $('#selectedRefundClientId'); const btn = $('#refundDoBtn');
+      const status = $('#refundStatus');
+      if(!input || !results || !hidden){ return; }
+      if(status) status.textContent = 'Search and select a client to refund.';
+      if(btn) btn.disabled = true;
+      input.oninput = (e)=>{
+        const q = (e.target.value||'').trim().toLowerCase();
+        results.innerHTML = '';
+        if(!q){ hidden.value=''; updateRefundStatusById(''); return; }
+        const list = state.clients.filter(c=> (`${c.first} ${c.last}`.toLowerCase().includes(q) || (c.phone||'').includes(q)) ).slice(0,8);
+        list.forEach(c=>{
+          const div = document.createElement('div');
+          div.style.padding='8px'; div.style.cursor='pointer';
+          div.textContent = `${c.first} ${c.last} (${c.phone||'No phone'})`;
+          div.onmouseover=()=>div.style.background='#172038';
+          div.onmouseout=()=>div.style.background='transparent';
+          div.onclick=()=>{
+            hidden.value = c.id;
+            input.value = `${c.first} ${c.last}`;
+            results.innerHTML = '';
+            updateRefundStatusById(c.id);
+          };
+          results.appendChild(div);
+        })
+      }
+      if(btn){ btn.onclick = ()=>{ const cid = hidden.value; if(!cid) return alert('Choose client'); refundClientSubscription(cid); } }
+    }
+
+    function renderSettings(){
+      // Items table
+      const tbody=$('#itemsBody'); tbody.innerHTML='';
+      state.items.forEach((it,i)=>{
+        const tr=document.createElement('tr');
+        tr.innerHTML=`<td>${i+1}</td><td>${it.name}</td><td>${fmtLBP(it.priceUSD * state.fx)}</td><td>${it.stock}</td><td><button class='btn warn' data-id='${it.id}'>Delete</button></td>`;
+        tbody.appendChild(tr);
+      })
+      tbody.querySelectorAll('button').forEach(b=>b.onclick=()=>removeItem(b.dataset.id));
+
+      // Packages table
+      const pbody=$('#packsBody'); pbody.innerHTML='';
+      state.packages.forEach((p,i)=>{
+        const tr=document.createElement('tr');
+        tr.innerHTML=`<td>${i+1}</td><td>${p.name}</td><td class='mono'>${p.price}</td><td>${p.currency}</td><td>${p.start||'—'}</td><td>${p.end||'—'}</td><td><button class='btn warn' data-id='${p.id}'>Delete</button></td>`;
+        pbody.appendChild(tr);
+      })
+      pbody.querySelectorAll('button').forEach(b=>b.onclick=()=>removePackage(b.dataset.id));
+      // refund search
+      initRefundSearch();
+      // change owner password
+      const changeBtn = $('#changePassBtn');
+      if(changeBtn){
+        changeBtn.onclick = ()=>{
+          const cur = ($('#curOwnerPass')?.value||'');
+          const np = ($('#newOwnerPass')?.value||'');
+          const cf = ($('#confirmOwnerPass')?.value||'');
+          if(simpleHash(cur)!==state.auth.passHash){ alert('Wrong current password'); return; }
+          if(np.length<4){ alert('Minimum 4 characters'); return; }
+          if(np!==cf){ alert('Passwords do not match'); return; }
+          state.auth.passHash = simpleHash(np);
+          state.auth.passPlain = np;
+          persistAll();
+          localStorage.removeItem('settingsUnlocked'); // force re-unlock if staff
+          const a=$('#curOwnerPass'), b=$('#newOwnerPass'), c=$('#confirmOwnerPass'); if(a) a.value=''; if(b) b.value=''; if(c) c.value='';
+          alert('Owner password updated');
+          applyRoleUI();
+        }
+      }
+    }
+
+    // ---------- Social Media Campaign ----------
+    let campaignInitialized = false;
+
+    const socialStatusLabels = {
+      active: 'Active',
+      expired: 'Expired',
+      all: 'All Members'
+    };
+
+    function normalizePhone(value){
+      return (value||'').replace(/[^0-9+]/g,'');
+    }
+
+    function getCampaignCountryCode(){
+      const input = $('#campaignCountryCode');
+      return (input?.value || '').replace(/\D/g,'');
+    }
+
+    function latestSubscription(clientId){
+      const subs = state.subs.filter(s=>s.clientId===clientId && s.end);
+      if(!subs.length) return null;
+      return subs.sort((a,b)=> b.end.localeCompare(a.end))[0];
+    }
+
+    function filterAudience(status){
+      return state.clients.filter(client=>{
+        const sub = latestSubscription(client.id);
+        if(status==='active') return sub && sub.end && sub.end >= todayKey();
+        if(status==='expired') return !sub || (sub && sub.end && sub.end < todayKey());
+        if(status==='all') return true; // Show all clients
+        return true;
+      });
+    }
+
+    function buildCampaignAudience(status, query){
+      const list = filterAudience(status);
+      const normQuery = (query||'').trim().toLowerCase();
+      const referralEl = $('#campaignReferral');
+      const referralFilter = (referralEl?.value || '').toLowerCase();
+
+      const filteredByQuery = normQuery ? list.filter(client=>{
+        const full = `${client.first} ${client.last}`.toLowerCase();
+        const phone = (client.phone||'');
+        return full.includes(normQuery) || phone.includes(normQuery);
+      }) : list;
+
+      const filteredByReferral = referralFilter ? filteredByQuery.filter(client=>{
+        const refs = (client.referrals || []).map(r=>r.toLowerCase());
+        if(!refs.length) return false;
+        if(referralFilter === 'other'){
+          return refs.some(r=> r.startsWith('other'));
+        }
+        return refs.some(r=> r.includes(referralFilter));
+      }) : filteredByQuery;
+
+      return filteredByReferral;
+    }
+
+    function renderCampaignAudience(){
+      const statusEl = $('#campaignStatus');
+      const searchEl = $('#campaignSearch');
+      const container = $('#campaignAudience');
+      const summary = $('#campaignAudienceSummary');
+      if(!statusEl || !container || !summary) return;
+      const status = statusEl.value || 'expired';
+      const audience = buildCampaignAudience(status, searchEl?.value || '');
+      const badge = socialStatusLabels[status] || '';
+      summary.textContent = `${audience.length} ${badge}`;
+      container.innerHTML='';
+      if(!audience.length){
+        const empty = document.createElement('div');
+        empty.className='small';
+        empty.style.padding='8px';
+        empty.textContent='No matching members found.';
+        container.appendChild(empty);
+        return;
+      }
+      audience.forEach(client=>{
+        const div = document.createElement('div');
+        div.className='audience-item';
+        const sub = latestSubscription(client.id);
+        let statusLine = 'No subscription on record';
+        if(sub){
+          statusLine = sub.end < todayKey() ? `Expired on ${sub.end}` : `Active until ${sub.end}`;
+        }
+        div.innerHTML = `
+          <div>
+            <div class="audience-name">${client.first} ${client.last}</div>
+            <div class="audience-meta">
+              <span class="audience-phone">${client.phone || 'No phone number'}</span>
+              <span>${statusLine}</span>
+            </div>
+          </div>
+          <span class="audience-status">${badge}</span>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function createWhatsAppURL(phone, message){
+      let cleaned = normalizePhone(phone);
+      if(!cleaned) return '';
+      if(cleaned.startsWith('+')) cleaned = cleaned.slice(1);
+      if(cleaned.startsWith('00')) cleaned = cleaned.slice(2);
+      const cc = getCampaignCountryCode();
+      if(cc){
+        cleaned = cleaned.replace(/^0+/, '');
+        if(!cleaned.startsWith(cc)) cleaned = cc + cleaned;
+      }
+      if(!/^[0-9]{6,}$/.test(cleaned)) return '';
+      return `https://api.whatsapp.com/send?phone=${cleaned}&text=${encodeURIComponent(message)}`;
+    }
+
+    let campaignQueue = [];
+    let campaignIndex = 0;
+    let campaignSending = false;
+
+    function resetCampaignQueue(){
+      campaignQueue = [];
+      campaignIndex = 0;
+      campaignSending = false;
+      const qc = $('#campaignQueueControls');
+      const status = $('#campaignQueueStatus');
+      const sendBtn = $('#campaignSendBtn');
+      if(qc) qc.style.display = 'none';
+      if(status) status.textContent = '0 / 0 opened';
+      if(sendBtn) sendBtn.disabled = false;
+    }
+
+    function updateQueueStatus(){
+      const status = $('#campaignQueueStatus');
+      if(status) status.textContent = `${campaignIndex} / ${campaignQueue.length} opened`;
+    }
+
+    function openNextWhatsApp(){
+      if(campaignIndex >= campaignQueue.length){
+        alert('All WhatsApp windows in the campaign were opened.');
+        resetCampaignQueue();
+        return;
+      }
+      const url = campaignQueue[campaignIndex];
+      campaignIndex += 1;
+      updateQueueStatus();
+      window.open(url, '_blank');
+    }
+
+
+    function sendCampaign(){
+      const statusEl = $('#campaignStatus');
+      const searchEl = $('#campaignSearch');
+      const messageEl = $('#campaignMessage');
+      if(!statusEl || !messageEl) return;
+      const status = statusEl.value || 'expired';
+      const message = (messageEl.value||'').trim();
+      if(!message){
+        alert('Please enter the WhatsApp message text.');
+        return;
+      }
+      const audience = buildCampaignAudience(status, searchEl?.value || '');
+      if(!audience.length){
+        alert('There are no members matching the selected filters.');
+        return;
+      }
+      const deliveries = [];
+      const failures = [];
+      audience.forEach(client=>{
+        const personalized = message.replace(/\{\{name\}\}/gi, `${client.first} ${client.last}`);
+        const url = createWhatsAppURL(client.phone, personalized);
+        if(url){
+          deliveries.push(url);
+        } else {
+          failures.push(client);
+        }
+      });
+      if(!deliveries.length){
+        alert('No messages can be sent because the phone numbers are invalid or missing the country code.');
+        return;
+      }
+      const proceed = confirm(`WhatsApp will open ${deliveries.length} time(s). You must press "Next" after each message is sent. Continue?`);
+      if(!proceed) return;
+
+      campaignQueue = deliveries;
+      campaignIndex = 0;
+      campaignSending = true;
+      const sendBtn = $('#campaignSendBtn');
+      const qc = $('#campaignQueueControls');
+      if(sendBtn) sendBtn.disabled = true;
+      if(qc) qc.style.display = 'flex';
+      updateQueueStatus();
+      openNextWhatsApp();
+
+      if(failures.length){
+        console.warn('Skipped WhatsApp campaign for members due to invalid numbers:', failures.map(f=>`${f.first} ${f.last}`));
+        alert(`Skipped ${failures.length} member(s) because of invalid phone numbers.`);
+      }
+    }
+
+    function initCampaignUI(){
+      if(campaignInitialized) return;
+      campaignInitialized = true;
+      const statusEl = $('#campaignStatus');
+      const searchEl = $('#campaignSearch');
+      const refreshBtn = $('#campaignRefresh');
+      const sendBtn = $('#campaignSendBtn');
+      const messageEl = $('#campaignMessage');
+      if(statusEl) statusEl.addEventListener('change', renderCampaignAudience);
+      if(searchEl) searchEl.addEventListener('input', renderCampaignAudience);
+      if(refreshBtn) refreshBtn.addEventListener('click', renderCampaignAudience);
+      if(sendBtn) sendBtn.addEventListener('click', sendCampaign);
+      const nextBtn = $('#campaignNextBtn');
+      const cancelBtn = $('#campaignCancelBtn');
+      if(nextBtn) nextBtn.addEventListener('click', ()=>{
+        if(!campaignSending){
+          alert('The campaign queue is not active. Click "Send Message" to start.');
+          return;
+        }
+        openNextWhatsApp();
+        if(campaignIndex >= campaignQueue.length) resetCampaignQueue();
+      });
+      if(cancelBtn) cancelBtn.addEventListener('click', ()=>{
+        resetCampaignQueue();
+        alert('Campaign queue cancelled.');
+      });
+      if(messageEl && !messageEl.value){
+        messageEl.value = 'مرحباً {{name}}،\nHello {{name}},\n\nلاحظنا أن عضويتك متوقفة. نود أن نرحب بك مجدداً — جدد اليوم!\nWe noticed your membership is paused. We would love to welcome you back — renew today!';
+      }
+      renderCampaignAudience();
+    }
+
+    // ---------- Render All ----------
+    function renderAll(){
+      refreshDate();
+      // currency buttons state
+      $('#usdBtn').classList.toggle('primary',state.currency==='USD');
+      $('#lbpBtn').classList.toggle('primary',state.currency==='LBP');
+      renderDashboard();
+      renderClients();
+      renderGym();
+      renderPos();
+      renderReports();
+      renderSettings();
+      if(!campaignInitialized && document.querySelector('#view-social-media')){
+        initCampaignUI();
+      }
+    }
+
+    // Seed demo data if empty
+    if(!state.items.length){
+      state.items=[
+        {id:crypto.randomUUID(), name:'Water 0.5L', priceUSD:0.5, stock:50},
+        {id:crypto.randomUUID(), name:'Water 1.5L', priceUSD:1.0, stock:40},
+        {id:crypto.randomUUID(), name:'Protein Bar', priceUSD:2.5, stock:30}
+      ];
+    }
+    if(!state.packages.length){
+      state.packages=[
+        {id:crypto.randomUUID(), name:'Gym Monthly', price:10, currency:'USD', start:'', end:'', durationDays:30}
+      ];
+    }
+
+    persistAll();
+    initAuthUI();
+    applyRoleUI();
+    // Multi-tenant UI handlers
+    $('#mtLoginBtn').onclick = ()=>{
+      const u=$('#mtUser').value, p=$('#mtPass').value;
+      if(mtDB.login(u,p)){
+        $('#mtLogin').classList.add('hidden');
+        loadAccountState();
+        hideLogin(); applyRoleUI(); renderAll();
+      } else alert('Invalid credentials');
+    };
+    $('#mtAdminLink').onclick = e=>{ e.preventDefault(); $('#mtLoginForm').classList.add('hidden'); $('#mtAdminForm').classList.remove('hidden'); };
+    $('#mtBackLink').onclick = e=>{ e.preventDefault(); $('#mtAdminForm').classList.add('hidden'); $('#mtLoginForm').classList.remove('hidden'); };
+    $('#mtMasterBtn').onclick = ()=>{
+      if($('#mtMaster').value === MASTER_PASS){
+        $('#mtLogin').classList.add('hidden');
+        $('#adminPanel').classList.remove('hidden');
+        renderAccounts();
+      } else alert('Wrong password');
+    };
+    $('#exitAdmin').onclick = ()=>{ $('#adminPanel').classList.add('hidden'); $('#mtLogin').classList.remove('hidden'); };
+    $('#createBtn').onclick = ()=>{
+      const u=$('#newUser').value, p=$('#newPass').value, b=$('#newBiz').value;
+      if(!u||!p) return alert('Username and password required');
+      if(mtDB.createAccount(u,p,b)){
+        alert('Account created: '+u);
+        $('#newUser').value=''; $('#newPass').value=''; $('#newBiz').value='';
+        renderAccounts();
+      } else alert('Username exists');
+    };
+    $('#logoutBtn').onclick = ()=>{ currentAccount=null; $('.layout').classList.add('hidden'); $('#mtLogin').classList.remove('hidden'); };
+    
+    function renderAccounts(){
+      const accounts = mtDB.getAccounts();
+      const list = $('#accountsList');
+      list.innerHTML = accounts.map(a=>`
+        <div style="padding:8px;border:1px solid #1c2a4d;border-radius:8px;margin:4px 0">
+          <strong>${a.username}</strong> - ${a.business}
+          <button class="btn warn" onclick="if(confirm('Delete?')){mtDB.deleteAccount('${a.id}');renderAccounts();}" style="float:right;padding:4px 8px">Delete</button>
+        </div>
+      `).join('');
+      
+      // Update account selector for viewing settings password
+      const selector = $('#accountSelectView');
+      if(selector) {
+        selector.innerHTML = '<option value="">Select Account</option>' + 
+          accounts.map(a=>`<option value="${a.id}">${a.username} - ${a.business}</option>`).join('');
+      }
+    }
+    
+    // View and change settings password for selected account (admin view only)
+    const acctSelect = $('#accountSelect');
+    const currentPassInput = $('#currentSettingsPass');
+    const newPassInput = $('#newSettingsPass');
+    
+    if(acctSelect && currentPassInput && newPassInput && $('#changeSettingsPassBtn')){
+      // Show current password when account is selected
+      acctSelect.onchange = ()=>{
+        const accountId = acctSelect.value;
+        if(!accountId) { 
+          currentPassInput.value = '(Select an account)';
+          return; 
+        }
+        
+        const key = 'mt_'+accountId+'_state';
+        const st = JSON.parse(localStorage.getItem(key)||'{}');
+        
+        if(st.auth && st.auth.passPlain) {
+          currentPassInput.value = st.auth.passPlain;
+        } else {
+          currentPassInput.value = '(No password set yet)';
+        }
+        
+        // Clear the new password field when changing accounts
+        newPassInput.value = '';
+      };
+      
+      // Handle password update
+      $('#changeSettingsPassBtn').onclick = ()=>{
+        const accountId = acctSelect.value;
+        const newPass = newPassInput.value.trim();
+        
+        if(!accountId) return alert('Please select an account');
+        if(newPass.length < 4) return alert('Password must be at least 4 characters');
+        
+        // Load account state
+        const key = 'mt_'+accountId+'_state';
+        const state = JSON.parse(localStorage.getItem(key)||'{}');
+        
+        // Update both passHash and passPlain
+        if(!state.auth) state.auth = {};
+        state.auth.passHash = simpleHash(newPass);
+        state.auth.passPlain = newPass; // Store plain text for admin view
+        
+        // Save back
+        localStorage.setItem(key, JSON.stringify(state));
+        
+        alert('Settings password updated successfully!');
+        newPassInput.value = '';
+        
+        // Update the current password display
+        currentPassInput.value = newPass;
+      };
+    }
+    
+    // Update the account selector in the admin panel
+    function updateAccountSelector() {
+      if(acctSelect) {
+        const accounts = mtDB.getAccounts();
+        acctSelect.innerHTML = '<option value="">Select Account</option>' + 
+          accounts.map(a=>`<option value="${a.id}">${a.username} - ${a.business}</option>`).join('');
+      }
+    }
+    
+    // Call this when the admin panel is opened
+    updateAccountSelector();
+    
+    // Show multi-tenant login on start
+    $('#mtLogin').classList.remove('hidden');
+  </script>
+</body>
+</html>

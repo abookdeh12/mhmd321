@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backend Integration Example</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #333;
+            border-bottom: 2px solid #3b82f6;
+            padding-bottom: 10px;
+        }
+        button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #2563eb;
+        }
+        input {
+            padding: 8px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .result {
+            background: #f0f9ff;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            border: 1px solid #3b82f6;
+            white-space: pre-wrap;
+            font-family: monospace;
+            display: none;
+        }
+        .error {
+            background: #fef2f2;
+            border-color: #ef4444;
+            color: #991b1b;
+        }
+        .success {
+            background: #f0fdf4;
+            border-color: #22c55e;
+            color: #166534;
+        }
+    </style>
+</head>
+<body>
+    <h1>🏋️ Gym Management Backend Integration</h1>
+    
+    <!-- Login Section -->
+    <div class="section">
+        <h2>1. Authentication</h2>
+        <div>
+            <input type="text" id="username" placeholder="Username" value="admin">
+            <input type="password" id="password" placeholder="Password" value="mhmd321">
+            <button onclick="testLogin()">Login</button>
+            <button onclick="testLogout()">Logout</button>
+        </div>
+        <div id="authResult" class="result"></div>
+    </div>
+    
+    <!-- Register Account Section -->
+    <div class="section">
+        <h2>2. Register New Account</h2>
+        <div>
+            <input type="text" id="newUsername" placeholder="New Username">
+            <input type="password" id="newPassword" placeholder="New Password">
+            <input type="text" id="businessName" placeholder="Business Name">
+            <button onclick="testRegister()">Register</button>
+        </div>
+        <div id="registerResult" class="result"></div>
+    </div>
+    
+    <!-- Clients Section -->
+    <div class="section">
+        <h2>3. Clients Management</h2>
+        <div>
+            <button onclick="testGetClients()">Get All Clients</button>
+            <button onclick="testAddClient()">Add Sample Client</button>
+            <button onclick="testClientStats()">Get Statistics</button>
+        </div>
+        <div id="clientsResult" class="result"></div>
+    </div>
+    
+    <!-- Packages Section -->
+    <div class="section">
+        <h2>4. Packages</h2>
+        <div>
+            <button onclick="testGetPackages()">Get All Packages</button>
+            <button onclick="testAddPackage()">Add Sample Package</button>
+        </div>
+        <div id="packagesResult" class="result"></div>
+    </div>
+    
+    <!-- Reports Section -->
+    <div class="section">
+        <h2>5. Reports</h2>
+        <div>
+            <button onclick="testDashboard()">Dashboard Stats</button>
+            <button onclick="testDailyReport()">Daily Report</button>
+        </div>
+        <div id="reportsResult" class="result"></div>
+    </div>
+
+    <script>
+        // API Configuration
+        const API_BASE = 'http://localhost/backend/api';
+        let authToken = localStorage.getItem('auth_token') || null;
+        
+        // Helper function for API calls
+        async function apiCall(endpoint, method = 'GET', data = null) {
+            const options = {
+                method,
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            };
+            
+            if (authToken) {
+                options.headers['Authorization'] = `Bearer ${authToken}`;
+            }
+            
+            if (data && method !== 'GET') {
+                options.body = JSON.stringify(data);
+            }
+            
+            try {
+                const response = await fetch(API_BASE + endpoint, options);
+                return await response.json();
+            } catch (error) {
+                return { success: false, message: error.message };
+            }
+        }
+        
+        // Show result helper
+        function showResult(elementId, result, isSuccess = null) {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            element.textContent = JSON.stringify(result, null, 2);
+            
+            if (isSuccess !== null) {
+                element.className = 'result ' + (isSuccess ? 'success' : 'error');
+            } else {
+                element.className = 'result ' + (result.success ? 'success' : 'error');
+            }
+        }
+        
+        // 1. Authentication Tests
+        async function testLogin() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            const result = await apiCall('/auth.php?action=login', 'POST', {
+                username,
+                password
+            });
+            
+            if (result.success) {
+                authToken = result.token;
+                localStorage.setItem('auth_token', authToken);
+                localStorage.setItem('account_data', JSON.stringify(result.account));
+            }
+            
+            showResult('authResult', result);
+        }
+        
+        async function testLogout() {
+            const result = await apiCall('/auth.php?action=logout', 'POST');
+            
+            if (result.success) {
+                authToken = null;
+                localStorage.removeItem('auth_token');
+                localStorage.removeItem('account_data');
+            }
+            
+            showResult('authResult', result);
+        }
+        
+        // 2. Register Tests
+        async function testRegister() {
+            const username = document.getElementById('newUsername').value;
+            const password = document.getElementById('newPassword').value;
+            const businessName = document.getElementById('businessName').value;
+            
+            if (!username || !password || !businessName) {
+                showResult('registerResult', { success: false, message: 'Please fill all fields' });
+                return;
+            }
+            
+            const result = await apiCall('/auth.php?action=register', 'POST', {
+                username,
+                password,
+                business_name: businessName
+            });
+            
+            showResult('registerResult', result);
+        }
+        
+        // 3. Clients Tests
+        async function testGetClients() {
+            const result = await apiCall('/clients.php');
+            showResult('clientsResult', result);
+        }
+        
+        async function testAddClient() {
+            const result = await apiCall('/clients.php', 'POST', {
+                first_name: 'John',
+                last_name: 'Doe',
+                phone: '70123456',
+                gender: 'Male',
+                referrals: ['Instagram', 'Facebook'],
+                note: 'Test client from API',
+                joined_date: new Date().toISOString().split('T')[0]
+            });
+            
+            showResult('clientsResult', result);
+        }
+        
+        async function testClientStats() {
+            const result = await apiCall('/clients.php?action=statistics');
+            showResult('clientsResult', result);
+        }
+        
+        // 4. Packages Tests
+        async function testGetPackages() {
+            const result = await apiCall('/packages.php');
+            showResult('packagesResult', result);
+        }
+        
+        async function testAddPackage() {
+            const result = await apiCall('/packages.php', 'POST', {
+                name: 'Monthly Premium',
+                price: 25,
+                currency: 'USD',
+                duration_days: 30
+            });
+            
+            showResult('packagesResult', result);
+        }
+        
+        // 5. Reports Tests
+        async function testDashboard() {
+            const result = await apiCall('/reports.php?action=dashboard');
+            showResult('reportsResult', result);
+        }
+        
+        async function testDailyReport() {
+            const result = await apiCall('/reports.php?action=daily');
+            showResult('reportsResult', result);
+        }
+        
+        // Initialize - check if already logged in
+        window.onload = function() {
+            if (authToken) {
+                document.getElementById('authResult').style.display = 'block';
+                document.getElementById('authResult').className = 'result success';
+                document.getElementById('authResult').textContent = 'Already logged in with token: ' + authToken.substring(0, 20) + '...';
+            }
+        };
+    </script>
+</body>
+</html>
